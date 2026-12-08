@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roleta de estudos</title>
+<meta name="claude:search" content="Uma roleta de estudos pessoal com trilhas de leitura profunda, caderno de campo e uma teia de temas: gire a roda para sortear um tema e receber uma missão curta com um link gratuito e o tempo estimado, depois siga os fios que ligam um subtema a outro, cada fio com uma pergunta-ponte. A teia aparece como uma constelação noturna clicável. Dá para adicionar temas, subtemas, links e conexões e ver o histórico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhona e decidida — a roleta escolhe, a teia mostra para onde a curiosidade leva
+   IDEA: roda da fortuna de feira + mapa de constelações impresso num zine
+   PICTURE: a roda girando no topo; mais abaixo, a teia como céu noturno de temas e fios
+   COLOUR and TYPE: ultramar #2433c9, céu #0b0e2a, amarelo-ácido #e6ff4d; Unbounded + Inter
+   LAYOUT: roda + missão; teia larga com painel do subtema; abas de temas, histórico e dados */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fb,#0b0e2a);--ink:light-dark(#10133a,#eef0ff);--soft:light-dark(#5a5f8a,#a9aedb);--card:light-dark(#fff,#151a45);--line:light-dark(#dfe2f2,#262c66);--blue:#2433c9;--acid:#e6ff4d;--sky:#0b0e2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:2px solid currentColor;background:transparent;padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.node:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
+input,select,textarea{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;width:100%}
+.small{font-size:13px;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero .lede{max-width:62ch;color:#d9ddff;margin:10px 0 0}
+.how{margin-top:18px;max-width:760px;background:rgba(255,255,255,.08);border-radius:16px;padding:4px 18px}.how summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.how ol{margin:4px 0 8px;padding-left:22px}.how li{margin:6px 0}.how p{color:#d9ddff;margin:0 0 12px}.how a{color:var(--acid)}
+.stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:28px}
+.wheelbox{position:relative;aspect-ratio:1;max-width:540px;width:100%;margin:0 auto}
+#wheel{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.8,.18,1);filter:drop-shadow(0 18px 30px rgba(0,0,20,.35))}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid var(--acid);filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));z-index:2}
+.hub{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:21%;aspect-ratio:1;border-radius:50%;background:var(--acid);color:#10133a;border:6px solid #fff;font:700 clamp(12px,1.8vw,17px) Unbounded,sans-serif;min-height:0;padding:0}
+.ctrl label{display:block;font-weight:600;margin:0 0 8px;color:#fff}
+.ctrl .mission label{color:var(--soft);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{border-color:rgba(255,255,255,.55);color:#fff}
+.chip[aria-pressed=true]{background:var(--acid);color:#10133a;border-color:var(--acid)}
+.go{background:var(--acid);color:#10133a;border-color:var(--acid);font:700 18px Unbounded,sans-serif;min-height:56px;padding:0 30px}
+.mission{margin-top:20px;background:var(--card);color:var(--ink);border-radius:20px;padding:22px;box-shadow:0 14px 40px rgba(0,0,30,.25)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:#10133a}
+.mission h3{font-size:21px;margin:10px 0 4px}
+.meta{color:var(--soft);font-size:15px}
+.todo{margin:14px 0;padding:12px 14px;border-radius:12px;background:light-dark(#eef0ff,#1d2358)}
+.open{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600}
+.threads{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.thread{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px;font-weight:500;min-height:44px}
+.thread b{display:block;font-size:14px}.thread i{font-style:normal;color:var(--soft);font-size:14px}
+.empty{color:var(--soft)}
+.xp{display:block;margin-top:6px;font-size:14px;font-weight:400;color:inherit}.xk{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--acid);color:#10133a;margin-right:6px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.wheelbox{max-width:400px}}
+</style>
+<header class="hero band">
+ <div class="wrap">
+  <h1>Roleta de estudos</h1>
+  <p class="lede">Diga quanto tempo você tem, gire e faça só o que sair: ler, ouvir, ir a algum lugar ou fazer algo. No fim, siga um fio da teia para o próximo assunto, se ainda quiser.</p>
+  <details class="how" id="how">
+   <summary>Como usar (1 minuto)</summary>
+   <ol>
+    <li><b>Diga quanto tempo você tem.</b> A roleta só sorteia o que cabe nesse tempo.</li>
+    <li><b>Escolha o modo.</b> “Por tema” respeita as estrelas, “Surpresa total” sorteia qualquer link e “Experiência prática” sorteia algo para ir, ouvir, ver ou fazer.</li>
+    <li><b>Gire e faça só a missão.</b> Se não bater hoje, toque em “Não hoje, outra”, sem culpa.</li>
+    <li><b>Termine anotando 1 ideia</b> e toque em “Concluí”. Isso vai para o histórico.</li>
+    <li><b>Se ainda tiver energia, siga um fio.</b> Se não tiver, pare: um giro por dia já é o hábito.</li>
+   </ol>
+   <p>Sem vontade de sortear? Vá até <a href="#teia">a teia</a>, toque num ponto e escolha “Estudar isso agora”. Uma vez por semana, ajuste as estrelas em “Meus temas” conforme o que está mais útil.</p>
+   <p>Quer ir fundo? Escolha uma <a href="#trilhas">trilha</a>. Cada passo traz porta de entrada, fonte original e contraponto, e o caderno de campo guarda o que você pensou, com as suas palavras.</p>
+  </details>
+  <div class="stage">
+   <div class="wheelbox">
+    <div class="pointer" aria-hidden="true"></div>
+    <svg id="wheel" viewBox="-210 -210 420 420" role="img" aria-label="Roda com os seus temas"></svg>
+    <button class="hub" id="hub" aria-label="Girar">GIRAR</button>
+   </div>
+   <div class="ctrl">
+    <label id="tlab">Quanto tempo você tem agora?</label>
+    <div class="chips" id="times" role="group" aria-labelledby="tlab"></div>
+    <label id="mlab">O que girar?</label>
+    <div class="chips" id="modes" role="group" aria-labelledby="mlab"></div>
+    <button class="go" id="go">Girar a roleta</button>
+    <div id="mission" class="mission" aria-live="polite"><p class="empty">Gire para receber sua missão. Temas com mais estrelas de utilidade aparecem mais vezes.</p></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.night{background:var(--sky);color:#eef0ff}
+.night h2{font-size:clamp(26px,3.4vw,38px)}
+.night .lede{color:#a9aedb;max-width:64ch;margin:8px 0 0}
+.web{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.fig{position:relative;aspect-ratio:1;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{cursor:pointer}
+.panel{background:#151a45;border:1px solid #262c66;border-radius:20px;padding:20px;position:sticky;top:16px}
+.panel h3{font-size:20px;margin:8px 0 6px}
+.panel a{color:#eef0ff}
+.panel ul{list-style:none;margin:8px 0 0;padding:0}
+.panel li{padding:7px 0;border-top:1px solid #262c66;font-size:15px}
+.panel .thread{border-color:#262c66;color:#eef0ff}
+.panel input,.panel select{background:#0b0e2a;border-color:#262c66;color:#eef0ff}
+.panel .small,.night .small{color:#a9aedb}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.lg{border:1.5px solid #262c66;color:#eef0ff;font-weight:500;font-size:14px;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:8px}.lg[aria-pressed=true]{border-color:#e6ff4d;color:#e6ff4d}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.filter select{max-width:320px;background:#151a45;border-color:#262c66;color:#eef0ff}
+@media(max-width:900px){.web{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+</style>
+<style>
+.lv{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;color:#10133a;white-space:nowrap}
+.lv-entrada{background:#dfe6ff}.lv-mergulho{background:#5ee6c9}.lv-fonte{background:#ffd84d}.lv-contra{background:#ff9a9a}
+.lvh{margin:14px 0 0;font-size:12px;font-weight:700;color:#a9aedb}
+details.cad{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:2px 14px 12px}
+.cad summary{font-weight:600;min-height:42px;display:flex;align-items:center;cursor:pointer}
+.cad label,.ctrl .mission .cad label{display:block;font-size:14px;color:var(--soft);margin-top:10px;font-weight:500}
+.cad input,.cad textarea,.cad select{margin-top:4px}
+.trl h2{font-size:clamp(26px,3.4vw,38px)}.trl .lede2{color:var(--soft);max-width:64ch;margin:8px 0 18px}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.tcard{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:16px;min-height:0;display:flex;flex-direction:column;gap:8px;font-weight:400}
+.tcard b{font-family:Unbounded,Inter,sans-serif;font-size:15px;line-height:1.2}.tcard i{font-style:normal;color:var(--soft);font-size:14px}
+.tcard[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar span{display:block;height:100%;background:var(--blue)}
+.tdet{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
+.tdet h3{font-size:22px}.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:st}
+.step{position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line);counter-increment:st}
+.step::before{content:counter(st);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--line)}
+.step.done::before{content:"✓";background:var(--blue);color:#fff}.step.cur::before{background:var(--acid);color:#10133a}
+.step.done{color:var(--soft)}.step .k{font-weight:700}.step.cur{padding-bottom:20px}
+</style>
+<section class="band trl" id="trilhas">
+ <div class="wrap">
+  <h2>Trilhas</h2>
+  <p class="lede2">Percursos de 7 ou 8 passos que atravessam a teia, cada um num formato e com fonte original e contraponto. O próximo passo já está escolhido: é só seguir, no seu ritmo.</p>
+  <div class="tcards" id="tcards"></div>
+  <div id="tdetail"></div>
+ </div>
+</section>
+
+<section class="night band" id="teia">
+ <div class="wrap">
+  <h2>A teia</h2>
+  <p class="lede">Os pontos grandes são temas (nomes na legenda), os pequenos são subtemas, e cada fio liga dois subtemas com uma pergunta-ponte e uma experiência prática. Pontos com anel branco são os que você já estudou. Toque num ponto para ver os links por nível de profundidade e os fios, estudar agora ou criar uma conexão sua.</p>
+  <div class="filter"><label class="small" for="focus" style="align-self:center">Destacar tema</label><select id="focus"></select></div>
+  <div class="web">
+   <div><div class="fig"><svg id="map" role="img" aria-label="Constelação de temas e subtemas ligados por fios"></svg></div><div class="legend" id="legend" aria-label="Temas"></div></div>
+   <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+ </div>
+</section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.tp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tp.off{opacity:.55}
+.tphead{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.tp h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.stars{display:flex;gap:2px}
+.stars button{border:0;min-height:44px;min-width:36px;padding:0;font-size:20px;color:var(--line)}
+.stars button.on{color:#f2b705}
+.sub{margin-top:12px}.sub h4{margin:0;font-size:14px;font-weight:600;color:var(--soft)}
+.res{list-style:none;margin:4px 0 0;padding:0}
+.res li{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.res a{color:inherit;flex:1;text-decoration-color:var(--line);text-underline-offset:3px}
+.mins{color:var(--soft);white-space:nowrap;font-size:13px}
+.x{border:0;min-height:36px;min-width:36px;padding:0;color:var(--soft);font-size:18px}
+details.add{margin-top:10px}
+details.add summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:light-dark(var(--blue),#9aa4ff)}
+.form{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.form .full{grid-column:1/-1}
+.switch{border-width:1.5px;font-size:14px;min-height:36px;padding:0 12px}
+</style>
+<main class="band">
+ <div class="wrap">
+  <div class="tabs" role="tablist">
+   <button role="tab" id="t-temas" aria-selected="true">Meus temas</button>
+   <button role="tab" id="t-hist" aria-selected="false">Histórico</button>
+   <button role="tab" id="t-cad" aria-selected="false">Caderno</button>
+   <button role="tab" id="t-dados" aria-selected="false">Guardar e levar</button>
+  </div>
+  <section id="p-temas">
+   <p class="small">Estrelas = utilidade agora (1 curiosidade, 2 útil, 3 prioridade). Desligue um tema para tirá-lo da roda sem apagar. Links conferidos em dezembro de 2026; os marcados “busca” abrem uma pesquisa no YouTube.</p>
+   <div class="topics" id="topics"></div>
+   <details class="add tp" style="margin-top:16px">
+    <summary>+ Novo tema</summary>
+    <form id="newTopic" class="form">
+     <input class="full" name="name" placeholder="Nome do tema (ex.: Mitologia)" required>
+     <input class="full" name="sub" placeholder="Primeiro subtema (ex.: Mitos gregos)" required>
+     <select class="full" name="util"><option value="1">★ curiosidade</option><option value="2" selected>★★ útil</option><option value="3">★★★ prioridade</option></select>
+     <button class="full">Adicionar tema</button>
+    </form>
+   </details>
+  </section>
+  <section id="p-hist" hidden><div id="hist"></div></section>
+  <section id="p-cad" hidden>
+   <p class="small">Tudo o que você anotou ao concluir missões, experiências e passos de trilha. Exporte em Markdown para o Obsidian, o Notion ou um arquivo seu.</p>
+   <div class="row"><select id="cadf" aria-label="Filtrar por tema" style="max-width:320px"></select><button id="cadcopy">Copiar como Markdown</button><button id="caddl">Baixar .md</button><span id="cadmsg" class="small" aria-live="polite"></span></div>
+   <div id="cadlist"></div>
+  </section>
+  <section id="p-dados" hidden>
+   <p>Seus temas, fios e histórico ficam salvos neste navegador. Para levar para outro aparelho (ou para uma versão no seu GitHub), copie o código abaixo e cole lá em “Importar”.</p>
+   <div class="row"><button id="copy">Copiar meus dados</button><span id="copied" class="small" aria-live="polite"></span></div>
+   <textarea id="io" rows="6" style="margin-top:12px" placeholder="Cole aqui os dados para importar"></textarea>
+   <div class="row"><button id="imp">Importar</button><button id="reset">Voltar à teia original</button><span id="impmsg" class="small" aria-live="polite"></span></div>
+  </section>
+ </div>
+</main>
+
+<script>
+{
+const KEY='roletaEstudos.v2',OLD='roletaEstudos.v1';
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const rid=()=>Math.random().toString(36).slice(2,9);
+const R=(title,url,type,min)=>({id:rid(),title,url,type,min});
+const B=(title,q,min)=>({id:rid(),title,url:'',type:'busca',min,q});
+const C=(t,u,ty,m,q)=>Object.assign(q?B(t,q,m):R(t,u,ty,m),{lv:'contra'});
+const F=(t,u,ty,m)=>Object.assign(R(t,u,ty,m),{lv:'fonte'});
+const S=(id,name,res)=>({id,name,res});
+const T=(id,name,util,subs)=>({id,name,util,on:true,subs});
+const DEFAULT0=()=>({topics:[
+ T('ia','IA e automação',3,[
+  S('agentes','Agentes de IA',[R('Hugging Face — curso de agentes (1 unidade)','https://huggingface.co/learn/agents-course','curso',45),B('Agentes no n8n em português','n8n agente IA tutorial português',20)]),
+  S('n8n','n8n e automação',[R('n8n Academy — cursos oficiais gratuitos','https://n8n.io/education/','curso',45),R('freeCodeCamp — n8n para agentes de IA','https://www.freecodecamp.org/news/learn-n8n-to-design-develop-and-deploy-production-grade-ai-agents/','vídeo',60)]),
+  S('iatrabalho','IA no trabalho e nos negócios',[R('One Useful Thing — Ethan Mollick','https://www.oneusefulthing.org/','substack',15)]),
+  S('lora','Imagem com IA e LoRA',[B('LoRA e imagens realistas','LoRA tutorial realistic images',20)])]),
+ T('mkt','Marketing e negócios digitais',3,[
+  S('social','Conteúdo e redes sociais',[R('Link in Bio — Rachel Karten','https://milkkarten.substack.com','substack',15),R('HubSpot Academy — Content Marketing (1 lição)','https://academy.hubspot.com/courses/content-marketing','curso',30)]),
+  S('consumidor','Psicologia do consumidor',[B('Katelyn Bourgoin — por que compramos','Katelyn Bourgoin buyer psychology',15)]),
+  S('faceless','Negócios sem aparecer',[B('Modelos de negócio faceless com IA','faceless business model AI',20),R('23 newsletters de marketing (Buffer)','https://buffer.com/resources/best-newsletters/','explorar',20)])]),
+ T('arte','Arte e direção criativa',2,[
+  S('processo','Processo criativo',[R('Austin Kleon — newsletter de sexta','https://austinkleon.substack.com/','substack',10),R('At the Drawing Board — Harriet Lee-Merrion','https://harrietleemerrion.substack.com','substack',10)]),
+  S('cosmica','Estética cósmica e minimalismo místico',[B('Minimalismo místico no design','mystical minimalism graphic design',15)]),
+  S('direcao','Direção de arte e design editorial',[B('Processo de direção de arte','art direction process editorial design',20),R('Top 25 de arte no Substack','https://substack.com/top/art','explorar',15)]),
+  S('beleza','Curiosidade e beleza',[R('The Marginalian — Maria Popova','https://www.themarginalian.org/','artigo',20)])]),
+ T('psi','Psicologia e Jung',3,[
+  S('arquetipos','Arquétipos e sombra',[R('A psicologia de Jung, Oppenheim (1925)','https://www.gutenberg.org/ebooks/77864','livro',30),B('Arquétipos e sombra explicados','Jung arquétipos sombra explicado',15)]),
+  S('inconsciente','Inconsciente',[R('Psicologia do Inconsciente, Jung — 1 capítulo','https://www.gutenberg.org/ebooks/65903','livro',30)]),
+  S('sonhos','Sonhos e símbolos',[R('Sobre os sonhos, Freud (curto) — 1 capítulo','https://www.gutenberg.org/ebooks/75333','livro',20),R('Psicologia dos sonhos, Freud — 1 capítulo','https://www.gutenberg.org/ebooks/15489','livro',25),B('Jung e os sonhos','Jung interpretação dos sonhos',15)]),
+  S('nervoso','Sistema nervoso e regulação',[B('Regulação do sistema nervoso na prática','regulação do sistema nervoso exercício',10)]),
+  S('neurodiv','Neurodivergência',[B('TDAH em adultos','TDAH adulto explicado',15),B('Autismo em mulheres adultas','autismo mulheres adultas',15)])]),
+ T('neuro','Cérebro, consciência e IA',3,[
+  S('neuroplast','Neuroplasticidade',[R('Huberman — Essentials: como o foco muda o cérebro','https://www.hubermanlab.com/episode/essentials-how-to-focus-to-change-your-brain','podcast',30),R('Huberman — protocolo de neuroplasticidade (texto)','https://www.hubermanlab.com/neural-network/teach-and-learn-better-with-a-neuroplasticity-super-protocol','artigo',15),R('Understanding the Brain — UChicago (Coursera, modo ouvinte)','https://www.coursera.org/learn/neurobiology','curso',30)]),
+  S('consciencia','Consciência',[R('Suzi Travis — neurociência, consciência e IA','https://suzitravis.substack.com','substack',15),R('Cognitive Wonderland — Tommy Blanchard','https://cognitivewonderland.substack.com','substack',15)]),
+  S('iamente','IA tem mente?',[R("AI's Without Minds — Ellen Burns",'https://ellennoraburns.substack.com','substack',15),B('Crash Course: IA e pessoalidade','Crash Course Philosophy Artificial Intelligence Personhood',10)])]),
+ T('filo','Filosofia',2,[
+  S('estoicismo','Estoicismo',[R('Meditações, Marco Aurélio — 1 livro','https://www.gutenberg.org/ebooks/2680','livro',20)]),
+  S('exist','Existencialismo, niilismo e absurdo',[R('Existencialismo — Stanford Encyclopedia (1 seção)','https://plato.stanford.edu/entries/existentialism/','artigo',30),B('Crash Course: existencialismo','Crash Course Philosophy Existentialism',10)]),
+  S('simulacao','Realidade, percepção e simulação',[R('Bostrom — FAQ do argumento da simulação','https://www.simulation-argument.com/faq','artigo',20),R('Bostrom — Você vive numa simulação? (artigo de 2003)','https://simulation-argument.com/simulation.pdf','artigo',40)]),
+  S('livre','Livre-arbítrio',[B('Determinismo vs. livre-arbítrio','Crash Course Philosophy Determinism vs Free Will',10)]),
+  S('filonews','Filosofia no dia a dia',[R('Crash Course Philosophy — 1 episódio','https://www.youtube.com/playlist?list=PL8dPuuaLjXtNgK6MZucdYldNkMybYIHKR','vídeo',10),R('Daily Philosophy','https://dailyphilosophy.substack.com','substack',15),R("The Philosopher's Substack",'https://thephilosopher1923.substack.com/','substack',15)])]),
+ T('herm','Hermetismo e Cabala',2,[
+  S('leis','As 7 leis herméticas',[R('O Caibalion (1908) — 1 capítulo','https://www.gutenberg.org/ebooks/14209','livro',25),B('As 7 leis herméticas explicadas','7 leis herméticas explicadas',15)]),
+  S('cabala','Cabala e Árvore da Vida',[R('The Kabbalah, Ginsburg — 1 capítulo','https://www.gutenberg.org/ebooks/69243','livro',30),B('Árvore da Vida explicada','árvore da vida cabala explicada',15)]),
+  S('alquimia','Alquimia: nigredo e albedo',[B('Jung e a alquimia','Jung alquimia nigredo albedo',20)])]),
+ T('espi','Espiritualidade e práticas',2,[
+  S('meditacao','Meditação',[B('Meditação guiada de 10 minutos','meditação guiada 10 minutos',10)]),
+  S('sincro','Sincronicidade',[B('Jung e a sincronicidade','Jung sincronicidade explicado',15)]),
+  S('espinews','Leituras espirituais',[R('Life Through Spirit','https://lifethroughspirit.substack.com','substack',10)])]),
+ T('astro','Astrologia e Human Design',1,[
+  S('astrologia','Astrologia',[B('Mapa astral: planetas, signos e casas','mapa astral básico planetas casas',20)]),
+  S('hd','Human Design',[B('Human Design explicado','Human Design explicado',20)])]),
+ T('lei','Lei da atração',1,[
+  S('atracao','Manifestação e lei da atração',[R('A Ciência de Ficar Rico, Wattles (1910) — 1 capítulo','https://www.gutenberg.org/ebooks/59844','livro',20),R('A.C. Winklier — comece por aqui','https://acwinklier.substack.com/p/start-here','substack',15),R('Mike Kemski — newsletter','https://mikekemski.substack.com','substack',10),B('Neville Goddard — palestras legendadas','Neville Goddard palestra legendado',30)])]),
+ T('dist','Distopia',1,[
+  S('classicos','Clássicos distópicos',[R('A Máquina Para, E. M. Forster (1909)','https://en.wikisource.org/wiki/The_Machine_Stops','livro',60),R('Little Brother, Cory Doctorow — 1 capítulo','https://www.gutenberg.org/ebooks/30142','livro',30)]),
+  S('distnews','Distopia no presente',[R('Dystopia, Inc — J.A. Cipriano','https://jacipriano.substack.com','substack',15),R('Dystopian Living','https://dystopianliving.substack.com','substack',10)])]),
+ T('cyber','Cyberpunk',2,[
+  S('cyberest','Estética cyberpunk',[B('Video essays sobre cyberpunk','cyberpunk video essay',20),R('Cyber-Tek Zine','https://cybertekzine1990.substack.com','substack',10)]),
+  S('cyberhoje','Tecnologia e poder hoje',[R('Pluralistic — Cory Doctorow','https://pluralistic.net','artigo',20),R('Present Punk','https://presentpunk.substack.com','substack',10),R('The Cyberpunk Idiocracy Reader','https://cyberpunkidiocracy.substack.com','substack',10)])]),
+ T('cine','Cinema que questiona a realidade',1,[
+  S('severance','Severance e a mente dividida',[R("Severed Minds — The Philosophers' Magazine",'https://philosophersmag.com/?p=598','artigo',15),R('Severance: o mistério da mente dividida','https://churchlifejournal.nd.edu/articles/severance-the-mystery-of-a-divided-mind/','artigo',20),B('A filosofia de Severance (Wisecrack)','Wisecrack Philosophy of Severance Explained',20)]),
+  S('midnight','The Midnight Gospel',[B('The Midnight Gospel — análise','The Midnight Gospel análise filosofia',20)]),
+  S('matrix','Matrix e Black Mirror',[B('Matrix e filosofia','Matrix philosophy video essay',20),B('Black Mirror — análise filosófica','Black Mirror análise filosófica',20)])]),
+ T('musica','Música e estados de consciência',1,[
+  S('triphop','Trip hop e Massive Attack',[B('História do trip hop','trip hop history documentary',30),B('Massive Attack — Mezzanine','Massive Attack Mezzanine documentary',30)]),
+  S('bjork','Björk e música experimental',[B('Björk sobre processo criativo','Björk interview creative process',20)]),
+  S('musicerebro','Música, emoção e cérebro',[B('O que a música faz no cérebro','music emotion brain neuroscience',15)])]),
+ T('rel','Relacionamentos e apego',2,[
+  S('apego','Apego ansioso e seguro',[R('Anxiously Coupled — Reka Dutka','https://anxiouslycoupled.substack.com','substack',10),R('Estilos de apego — Insight Timer (1 aula)','https://insighttimer.com/br/cursos/attachment-styles-understanding-your-relationship-patterns','curso',15)]),
+  S('limites','Identidade e limites',[B('Como não se perder em um relacionamento','como não se perder em um relacionamento',15)])]),
+ T('bcn','Barcelona e lugares com alma',2,[
+  S('bcnsecreta','Barcelona secreta',[B('Lugares escondidos de Barcelona','Barcelona secreta lugares escondidos',15),B('História do Barri Gòtic','historia Barri Gòtic documental',25)]),
+  S('gaudi','Gaudí e os símbolos',[B('Simbolismo esotérico em Gaudí','Gaudí simbolismo esotérico',20)])]),
+ T('emo','Inteligência emocional',3,[
+  S('iemocional','Inteligência emocional na prática',[R('Inspiring Leadership through Emotional Intelligence — Case Western (Coursera, modo ouvinte)','https://www.coursera.org/learn/emotional-intelligence-leadership','curso',30),R('Emotional Intelligence — University of Michigan (1 aula)','https://online.umich.edu/courses/emotional-intelligence-cultivating-immensely-human-interactions','curso',30),B('Inteligência emocional na prática','inteligência emocional na prática',15)]),
+  S('emocoes','Nomear emoções',[B('A roda das emoções de Plutchik','roda das emoções Plutchik explicada',10)])]),
+ T('emp','Empreendedorismo',3,[
+  S('startup','Começar um negócio',[R('Startup School — Y Combinator (1 aula)','https://www.startupschool.org/','curso',30),R('How to Do Great Work — Paul Graham (ensaio longo)','https://paulgraham.com/greatwork.html','artigo',60)]),
+  S('oferta','Validar e vender',[B('Validar uma ideia antes de construir','validar ideia de negócio antes de construir',15),B('Como precificar um serviço freelance','como precificar serviço freelancer',15)])]),
+ T('cria','Criatividade na era da IA e das telas',3,[
+  S('tedio','Tédio e ideias',[R('Manoush Zomorodi — o tédio e as ideias brilhantes (TED)','https://www.ted.com/talks/manoush_zomorodi_how_boredom_can_lead_to_your_most_brilliant_ideas','vídeo',17)]),
+  S('dopamina','Telas e cultura da dopamina',[R('Ted Gioia — como sair da cultura da dopamina','https://www.honest-broker.com/p/how-to-break-free-from-dopamine-culture','artigo',15),R('The Honest Broker — os mais lidos (comece por “The State of the Culture, 2024”)','https://www.honest-broker.com/archive?sort=top','explorar',20),R('After Babel — Jonathan Haidt','https://www.afterbabel.com','substack',15)]),
+  S('criaria','Criar com IA sem perder a própria voz',[B('Criatividade na era da IA','creativity in the age of AI essay',20)])]),
+ T('cam','O Caminho do Artista',2,[
+  S('paginas','Páginas matinais',[R('Julia Cameron ainda mostra o caminho — entrevista (PEN America)','https://pen.org/?p=36656','artigo',15),R('Julia Cameron sobre escrever para se orientar (The Creative Independent)','https://thecreativeindependent.com/people/creativity-guru-julia-cameron-on-writing-for-guidance/','artigo',15),R('Por que criatividade é autocuidado — Julia Cameron (Headspace)','https://www.headspace.com/content/podcast/why-creativity-is-self-care-with-julia-cameron/10773','podcast',28)]),
+  S('encontro','Encontro com o artista',[B('Ideias de encontro com o artista','Julia Cameron artist date ideas',10)])]),
+ T('repro','Reprogramação e linhas do tempo',2,[
+  S('reprog','Reprogramar crenças e hábitos',[B('Reprogramação de crenças limitantes','reprogramação mental crenças limitantes',15)]),
+  S('helio','Hélio Couto e ressonância harmônica',[B('Hélio Couto — palestras','Hélio Couto palestra',30)]),
+  S('linha','Linhas do tempo e realidade paralela',[B('Mudar de linha do tempo (shifting)','shifting realidade paralela linha do tempo',15)])]),
+ T('fis','Física: tempo e realidades paralelas',2,[
+  S('minhoca','Buracos de minhoca',[R('PBS Space Time — buracos de minhoca permitem viagens rápidas?','https://www.pbs.org/video/will-wormholes-allow-fast-interstellar-travel-swsxrf','vídeo',15)]),
+  S('multi','Muitos mundos e multiverso',[R('Muitos Mundos — Stanford Encyclopedia (1 seção)','https://plato.stanford.edu/entries/qm-manyworlds/','artigo',30),R('Sean Carroll sobre muitos mundos (Lex Fridman)','https://lexfridman.com/sean-carroll-2','podcast',90)]),
+  S('tempo','O que é o tempo',[B('A seta do tempo explicada','arrow of time explained physics',20)]),
+  S('quantmist','Física quântica vs. misticismo quântico',[B('Misticismo quântico: o que é física e o que não é','misticismo quântico física explicação crítica',20),B('O experimento da dupla fenda','experimento dupla fenda explicado',15)])])
+],
+links:[
+ ['neuroplast','nervoso','Se o cérebro muda com repetição, que estado do corpo deixa essa mudança acontecer?',{k:'fazer',t:'Por 7 dias, faça 5 min de respiração 4-6 (inspira em 4, expira em 6) antes de estudar. Anote se o foco muda.',m:5}],
+ ['neuroplast','atracao','Tire a mística da lei da atração: o que sobra quando você olha só para hábito e atenção?',{k:'fazer',t:'Escolha 1 hábito pequeno (10 min de desenho, por exemplo) e marque num calendário por 21 dias. No fim, compare com só visualizar o resultado.',m:10}],
+ ['neuroplast','meditacao','O que a meditação treina no cérebro, de fato?',{k:'fazer',t:'Medite 10 min por 7 dias seguidos, no mesmo horário. Anote quanto tempo a mente leva para divagar.',m:10}],
+ ['neuroplast','musicerebro','Por que algumas músicas grudam e mudam seu humor?',{k:'ouvir',t:'Monte uma playlist só para estudar e use sempre a mesma. Repare se, depois de alguns dias, ela “liga” o foco sozinha.',m:15}],
+ ['neuroplast','livre','Se o cérebro é moldado pelo que você repete, onde fica a escolha?',{k:'fazer',t:'Mude um gesto automático por 1 semana (a mão do mouse, o caminho para casa) e conte quantas vezes o automático tenta voltar.',m:5}],
+ ['consciencia','simulacao','Se a consciência é o que sentimos, importa se o mundo é simulado?',{k:'ver',t:'Reveja Matrix (1999) prestando atenção só nas cenas em que alguém duvida da realidade.',m:140}],
+ ['consciencia','iamente','O que uma IA precisaria ter para sentir algo?',{k:'fazer',t:'Converse 15 min com uma IA tentando descobrir se ela sente algo. Anote em que momento você começou a tratá-la como pessoa.',m:15}],
+ ['consciencia','meditacao','O que muda na consciência quando você observa os próprios pensamentos?',{k:'ir',t:'Sente-se 10 min no claustro da Catedral de Barcelona (onde ficam os gansos) só ouvindo os sons, sem dar nome a eles.',m:30}],
+ ['iamente','agentes','Um agente que age sozinho está mais perto de ter mente?',{k:'fazer',t:'Monte no n8n um agente mínimo que responde e-mails de teste. Observe onde ele “decide” e onde só segue regras.',m:60}],
+ ['iamente','cyberhoje','Quem controla as máquinas que parecem pensar?',{k:'ver',t:'Assista Ex Machina (2014) e anote quem controla quem em cada cena.',m:110}],
+ ['simulacao','matrix','O que Matrix acerta e erra sobre o argumento da simulação?',{k:'ver',t:'Veja Matrix e depois leia só o FAQ do Bostrom. Compare as duas ideias de simulação numa folha.',m:150}],
+ ['severance','inconsciente','O “innie” é uma metáfora do inconsciente?',{k:'fazer',t:'Escreva por 10 min o que o seu “innie” do trabalho pensaria do seu “outie”.',m:10}],
+ ['severance','classicos','O que Lumon tem em comum com a Máquina de Forster?',{k:'ver',t:'Leia A Máquina Para numa tarde e depois reveja o 1º episódio de Severance.',m:120}],
+ ['midnight','exist','Como o desenho transforma o absurdo em algo leve?',{k:'ver',t:'Assista 1 episódio de The Midnight Gospel e pause cada vez que surgir uma pergunta sobre morte ou sentido.',m:30}],
+ ['midnight','meditacao','Morte, ego e meditação: o que os episódios ensinam?',{k:'fazer',t:'Depois de um episódio de The Midnight Gospel, faça 5 min de meditação e compare como estava antes e depois.',m:35}],
+ ['matrix','cyberhoje','Black Mirror ainda é ficção?',{k:'ver',t:'Assista 1 episódio de Black Mirror e encontre uma notícia real desta semana que pareça com ele.',m:60}],
+ ['arquetipos','alquimia','Nigredo e albedo são fases da sombra?',{k:'fazer',t:'Faça uma colagem em duas metades: sua nigredo (algo que te desmanchou) e seu albedo (o que clareou depois).',m:30}],
+ ['arquetipos','astrologia','Os signos funcionam como arquétipos?',{k:'fazer',t:'Pegue seu sol e sua lua e escreva que arquétipo de Jung cada um lembra.',m:15}],
+ ['arquetipos','consumidor','Que arquétipo sua marca veste sem perceber?',{k:'fazer',t:'Escolha 3 marcas que você ama e descubra que arquétipo cada uma veste (Sábio, Mago, Rebelde…).',m:20}],
+ ['arquetipos','direcao','Como um arquétipo vira paleta, tipografia e foto?',{k:'ir',t:'Vá ao MACBA ou ao CCCB, no Raval, escolha uma obra e decida que arquétipo ela veste e por quê.',m:90}],
+ ['sonhos','sincro','Um sonho que “acontece” depois: coincidência ou sentido?',{k:'fazer',t:'Por 2 semanas, anote os sonhos ao acordar e marque se algo deles reapareceu durante o dia.',m:5}],
+ ['sincro','inconsciente','Para Jung, o que a sincronicidade revela do inconsciente?',{k:'fazer',t:'Por 1 semana, anote as coincidências que te chamarem atenção e o que você sentia naquele momento.',m:5}],
+ ['leis','cabala','O “como em cima, assim embaixo” aparece na Árvore da Vida?',{k:'fazer',t:'Desenhe à mão a Árvore da Vida com as 10 sefirot e escreva ao lado que lei hermética cada parte lembra.',m:30}],
+ ['leis','atracao','O princípio do mentalismo é a raiz da lei da atração?',{k:'fazer',t:'Escolha uma lei (o ritmo, por exemplo) e observe-a por 3 dias no seu humor e na sua energia.',m:5}],
+ ['cabala','astrologia','Como os planetas se encaixam nas sefirot?',{k:'fazer',t:'Num desenho seu da Árvore da Vida, ligue cada planeta clássico à sefirá correspondente.',m:20}],
+ ['alquimia','gaudi','Que símbolos alquímicos estão escondidos em Gaudí?',{k:'ir',t:'Visite a Sagrada Família ou o Park Güell caçando símbolos (serpente, sol, cruz de quatro braços) e fotografe 5.',m:120}],
+ ['estoicismo','nervoso','Marco Aurélio regulava o sistema nervoso sem saber?',{k:'ir',t:'Leve as Meditações aos Bunkers del Carmel no fim da tarde e leia uma página olhando a cidade.',m:60}],
+ ['exist','limites','Ser livre e responsável também vale para o amor?',{k:'fazer',t:'Escreva uma carta que você não vai enviar dizendo quem você escolhe ser, independente de qualquer pessoa.',m:20}],
+ ['apego','nervoso','O apego ansioso é um alarme do corpo?',{k:'fazer',t:'Na próxima vez que sentir ansiedade esperando uma resposta, ponha a mão no peito e respire 2 min antes de agir. Anote o que muda.',m:5}],
+ ['triphop','cyberest','Por que trip hop soa como uma cidade cyberpunk à noite?',{k:'ouvir',t:'Ouça Mezzanine (Massive Attack) inteiro com fones caminhando à noite pelo Raval ou pelo Poblenou. Outro dia, veja Blade Runner.',m:65}],
+ ['triphop','cosmica','Que imagem visual a música atmosférica pede?',{k:'ouvir',t:'Ouça Dummy (Portishead) no escuro e depois desenhe as cores e formas que apareceram.',m:50}],
+ ['bjork','processo','O que o processo de Björk ensina sobre criar sem medo?',{k:'ver',t:'Assista ao clipe de “All Is Full of Love” e crie algo em 30 min seguindo uma regra estranha inventada por você.',m:35}],
+ ['processo','social','Como transformar processo criativo em conteúdo?',{k:'fazer',t:'Grave 3 stories mostrando o bastidor de algo que você está criando (sem rosto, se preferir).',m:20}],
+ ['cosmica','astrologia','Como usar o céu como linguagem visual de marca?',{k:'ir',t:'Vá ao Observatori Fabra, em Collserola, numa sessão de observação (confira a programação) e fotografe o céu para um moodboard.',m:150}],
+ ['cyberest','direcao','Neon, chuva e caos: como dirigir uma foto cyberpunk?',{k:'ir',t:'Faça um ensaio de fotos à noite no Poblenou ou no Raval com neon e reflexos. Edite em ciano e magenta.',m:60}],
+ ['lora','direcao','Como manter a direção de arte numa imagem feita por IA?',{k:'fazer',t:'Gere 4 imagens com IA a partir do mesmo moodboard e descubra qual perdeu a direção de arte e por quê.',m:30}],
+ ['faceless','agentes','Que negócio sem rosto um agente consegue operar sozinho?',{k:'fazer',t:'Desenhe num papel o fluxo inteiro de um negócio sem rosto e marque com X o que um agente faria.',m:30}],
+ ['faceless','social','Dá para construir audiência sem mostrar o rosto?',{k:'fazer',t:'Poste 1 vídeo sem rosto (mãos, tela, paisagem) e compare o alcance com um post normal.',m:30}],
+ ['bcnsecreta','social','Que história de Barcelona viraria um vídeo viral?',{k:'ir',t:'Escolha uma rua do Barri Gòtic, descubra 1 história dela e grave ali mesmo um vídeo de 30 s.',m:60}],
+ ['distnews','cyberhoje','Qual distopia já começou?',{k:'fazer',t:'Passe 1 dia contando quantas vezes um algoritmo decidiu algo por você (feed, rota, música).',m:5}],
+ ['neurodiv','nervoso','Como o sistema nervoso funciona diferente em cérebros neurodivergentes?',{k:'fazer',t:'Por 3 dias, observe que ambientes te esgotam (som, luz, gente) e mude um deles.',m:5}],
+ ['iatrabalho','agentes','Que tarefa da sua semana um agente faria amanhã?',{k:'fazer',t:'Liste as tarefas repetitivas da sua semana e automatize hoje a menor delas.',m:45}],
+ ['tedio','processo','Por que as ideias aparecem no banho e não no feed?',{k:'fazer',t:'Passe 1 dia sem celular na primeira hora acordada e nas filas. Anote as ideias que surgirem.',m:60}],
+ ['tedio','neuroplast','O que o cérebro faz quando não recebe estímulo nenhum?',{k:'ir',t:'Caminhe 30 min sem fones pela Barceloneta ou pelo Parc de la Ciutadella e só anote o que pensou ao voltar.',m:30}],
+ ['tedio','meditacao','Tédio e meditação são primos?',{k:'fazer',t:'Sente 10 min olhando por uma janela, sem celular e sem música.',m:10}],
+ ['dopamina','cyberhoje','Quem lucra com a sua atenção espalhada?',{k:'fazer',t:'Desligue as notificações de todos os apps por 3 dias e conte quantas vezes pegou o celular sem motivo.',m:5}],
+ ['dopamina','triphop','Por que ouvir um álbum inteiro virou um ato de resistência?',{k:'ouvir',t:'Ouça um álbum inteiro, na ordem, sem pular faixas e sem fazer mais nada.',m:50}],
+ ['criaria','lora','Quando a IA ajuda e quando ela substitui a sua mão?',{k:'fazer',t:'Faça a mesma peça duas vezes: uma à mão em 30 min e outra com IA. Compare em qual há mais de você.',m:60}],
+ ['criaria','direcao','Se todo mundo tem as mesmas ferramentas, o diferencial vira o gosto?',{k:'ir',t:'Passe 1 hora numa livraria com revistas independentes e fotografe 5 escolhas de design que nenhuma IA te sugeriria.',m:60}],
+ ['criaria','iamente','Uma IA pode ter estilo?',{k:'fazer',t:'Peça a uma IA um texto “no seu estilo”, reescreva à mão o que soar falso e anote o que define a sua voz.',m:30}],
+ ['iemocional','apego','Dar nome à emoção acalma o apego ansioso?',{k:'fazer',t:'Por 7 dias, 3 vezes ao dia, escreva a emoção do momento com uma palavra precisa (nada de só “bem” ou “mal”).',m:5}],
+ ['iemocional','nervoso','Regular uma emoção começa no corpo ou na mente?',{k:'fazer',t:'Quando sentir uma emoção forte, espere 90 segundos respirando antes de responder e anote o que mudou.',m:5}],
+ ['emocoes','estoicismo','O que os estoicos diriam sobre sentir raiva?',{k:'fazer',t:'No fim do dia, escreva uma emoção difícil e separe o que dependia de você e o que não dependia.',m:10}],
+ ['startup','faceless','Que negócio você abriria sem aparecer e sem investir dinheiro?',{k:'fazer',t:'Escreva numa página: problema, cliente, oferta e preço. Mostre para 3 pessoas.',m:45}],
+ ['startup','agentes','Que parte de uma empresa nova um agente já consegue cuidar?',{k:'fazer',t:'Liste os passos para atender um cliente, do primeiro contato ao pagamento, e marque os que dá para automatizar.',m:30}],
+ ['startup','processo','Curiosidade pode ser estratégia de negócio?',{k:'fazer',t:'Responda por escrito: em que eu trabalharia mesmo se ninguém pagasse?',m:20}],
+ ['oferta','consumidor','Por que as pessoas compram o que compram?',{k:'ir',t:'Passe 30 min observando uma loja de que você gosta (vitrine, preços, o caminho do cliente) e anote 3 truques.',m:30}],
+ ['paginas','processo','As páginas matinais destravam ou só organizam a cabeça?',{k:'fazer',t:'Escreva 3 páginas à mão logo ao acordar, por 7 dias seguidos, sem reler.',m:30}],
+ ['paginas','inconsciente','O que aparece na página que você não sabia que pensava?',{k:'fazer',t:'No 7º dia de páginas, releia tudo e sublinhe o tema que mais se repete.',m:20}],
+ ['encontro','bcnsecreta','Que lugar de Barcelona alimenta a sua artista interior?',{k:'ir',t:'Faça um encontro com o artista: 2 horas sozinha num lugar novo (o mercado de livros de domingo no Mercat de Sant Antoni, uma loja de discos), com o celular guardado.',m:120}],
+ ['encontro','tedio','Um encontro com o artista é tédio com propósito?',{k:'fazer',t:'Passe uma tarde sem telas fazendo algo só por curiosidade.',m:120}],
+ ['reprog','neuroplast','O que a ciência sustenta na ideia de reprogramar a mente?',{k:'fazer',t:'Escolha uma crença (“não sou boa em X”) e, por 14 dias, anote uma prova diária do contrário.',m:5}],
+ ['reprog','atracao','Reprogramar crenças e atrair são a mesma promessa?',{k:'fazer',t:'Escreva sua principal crença limitante e, ao lado, o que faria amanhã se não acreditasse nela. Faça uma dessas coisas.',m:15}],
+ ['helio','quantmist','O que “quântico” significa na física e o que significa nas palestras?',{k:'ver',t:'Assista 15 min de uma palestra do Hélio Couto e 15 min de um físico explicando a dupla fenda. Anote onde as duas falas se separam.',m:30}],
+ ['helio','leis','A ressonância harmônica conversa com o princípio da vibração do Caibalion?',{k:'fazer',t:'Liste as 7 leis herméticas e marque quais aparecem nas palestras dele.',m:20}],
+ ['linha','multi','Mudar de linha do tempo é o mesmo que a teoria dos muitos mundos?',{k:'fazer',t:'Desenhe duas versões de você daqui a 1 ano e escolha uma ação de hoje que pertence só à versão que você quer.',m:20}],
+ ['linha','livre','Se existem várias linhas do tempo, onde fica a escolha?',{k:'fazer',t:'Por 1 dia, antes de cada decisão pequena, pergunte: “que versão de mim escolheria isso?”.',m:5}],
+ ['minhoca','cosmica','Como a ciência vira imagem cósmica no cinema?',{k:'ver',t:'Assista Interstellar (2014) e depois o episódio do PBS Space Time sobre buracos de minhoca.',m:185}],
+ ['multi','simulacao','Muitos mundos ou simulação: qual hipótese é mais estranha?',{k:'fazer',t:'Escreva um parágrafo defendendo cada uma como se fosse verdade.',m:20}],
+ ['tempo','estoicismo','Se a física trata o tempo de um jeito tão estranho, por que ele pesa tanto?',{k:'ir',t:'Caminhe 20 min pelo Cementiri del Poblenou pensando no memento mori estoico.',m:60}],
+ ['quantmist','consciencia','A consciência colapsa a função de onda?',{k:'ver',t:'Veja um vídeo sobre a dupla fenda e anote o que o experimento NÃO prova.',m:20}]
+]});
+const EXTRA={
+ atracao:()=>[C('Pensamento positivo realiza sonhos? — Greater Good (Berkeley)','https://greatergood.berkeley.edu/article/item/can_positive_thinking_really_make_dreams_come_true','artigo',10),C('Por que fantasias positivas atrapalham — BPS Research Digest','https://www.bps.org.uk/research-digest/why-positive-fantasies-make-your-dreams-less-likely-come-true','artigo',10)],
+ astrologia:()=>[C('Astrologia e ciência — Wikipedia','https://en.wikipedia.org/wiki/Astrology_and_science','artigo',20),F('Teste duplo-cego da astrologia — Shawn Carlson (preprint, 1983)','https://escholarship.org/uc/item/0b40b045','artigo',40)],
+ neuroplast:()=>[C('O que a metáfora de “religar o cérebro” erra — Aeon','https://aeon.co/essays/what-the-metaphor-of-rewiring-gets-wrong-about-neuroplasticity','artigo',20),C('Plasticidade neural: não caia no hype — British Academy','https://www.thebritishacademy.ac.uk/publishing/review/30/neural-plasticity-dont-fall-for-hype/','artigo',15)],
+ simulacao:()=>[C('A hipótese da simulação é pseudociência — Sabine Hossenfelder (Big Think)','https://bigthink.com/thinking/why-the-simulation-hypothesis-is-pseudoscience/','artigo',15)],
+ quantmist:()=>[C('O fenômeno cultural do misticismo quântico — Osvaldo Pessoa Jr. (PDF)','https://opessoa.fflch.usp.br/sites/opessoa.fflch.usp.br/files/MQ-Paraiba-Scan.pdf','artigo',40)],
+ helio:()=>[C('A apropriação da palavra “quântica” — Gazeta do Povo (físico Daniel Tedesco)','https://www.gazetadopovo.com.br/opiniao/artigos/pseudociencias-e-a-apropriacao-indevida-da-palavra-quantica-para-se-legitimar/','artigo',10)],
+ leis:()=>[F('O Divino Pimandro — Corpus Hermeticum (tradução de 1650)','https://sacred-texts.com/eso/pym/index.htm','livro',30),C('O Caibalion — Wikipedia (diferenças da Hermetica antiga)','https://en.wikipedia.org/wiki/The_Kybalion','artigo',15)],
+ dopamina:()=>[C('Desejo, dopamina e a internet — L. M. Sacasas','https://theconvivialsociety.substack.com/p/desire-dopamine-and-the-internet','substack',20)],
+ paginas:()=>[C('Resenha cética e afetuosa de The Artist’s Way — Thing of Things','https://thingofthings.substack.com/p/book-review-the-artists-way','substack',15)],
+ multi:()=>[C('Sabine Hossenfelder sobre muitos mundos','','busca',15,'Sabine Hossenfelder many worlds')],
+ sonhos:()=>[F('A interpretação dos sonhos, Freud (1899) — 1 capítulo','https://www.gutenberg.org/ebooks/66048','livro',30),C('Hipótese de ativação-síntese dos sonhos','','busca',15,'activation synthesis hypothesis dreams explained')],
+ arquetipos:()=>[C('Críticas aos arquétipos de Jung','','busca',15,'criticism of Jungian archetypes')]
+};
+const DEFAULT=()=>{const d=DEFAULT0();d.topics.forEach(t=>t.subs.forEach(s=>(EXTRA[s.id]?EXTRA[s.id]():[]).forEach(r=>s.res.push(r))));return d};
+const TRAILS=[
+ {id:'maquina',name:'Do inconsciente à máquina',desc:'Da sombra de Jung à pergunta: uma IA pode ter mente?',steps:[
+  {s:'arquetipos',k:'ler',t:'Leia o primeiro capítulo da introdução curta à psicologia de Jung. Leve a pergunta: o que é o inconsciente coletivo?',r:R('A psicologia de Jung, Oppenheim (1925)','https://www.gutenberg.org/ebooks/77864','livro',30)},
+  {s:'sonhos',k:'ler',t:'Fonte original: leia 1 capítulo de Freud sobre como o sonho disfarça os desejos.',r:F('Sobre os sonhos, Freud','https://www.gutenberg.org/ebooks/75333','livro',25)},
+  {s:'sonhos',k:'ver',t:'Contraponto: veja como parte da neurociência explica os sonhos sem significado escondido.',r:C('Hipótese de ativação-síntese dos sonhos','','busca',15,'activation synthesis hypothesis dreams explained')},
+  {s:'consciencia',k:'ler',t:'Leia 1 post sobre consciência escrito por uma neurocientista.',r:R('Suzi Travis — neurociência, consciência e IA','https://suzitravis.substack.com','substack',15)},
+  {s:'iamente',k:'ler',t:'Leia 1 post de uma filósofa da mente cética sobre consciência em IA.',r:R("AI's Without Minds — Ellen Burns",'https://ellennoraburns.substack.com','substack',15)},
+  {s:'severance',k:'ler',t:'Leia o ensaio sobre Severance e a mente dividida.',r:R("Severed Minds — The Philosophers' Magazine",'https://philosophersmag.com/?p=598','artigo',15)},
+  {s:'severance',k:'escrever',t:'Escreva 1 página à mão: depois de tudo isso, o que separa uma mente de uma máquina para você?'}]},
+ {id:'hermes',name:'Do Caibalion à física quântica',desc:'Hermetismo, “vibração” e “quântico”: onde a metáfora vira afirmação sobre a realidade?',steps:[
+  {s:'leis',k:'ler',t:'Leia os dois primeiros capítulos do Caibalion e anote as 7 leis com as suas palavras.',r:R('O Caibalion (1908)','https://www.gutenberg.org/ebooks/14209','livro',30)},
+  {s:'leis',k:'ler',t:'Fonte mais antiga: leia o primeiro livro do Pimandro, do Corpus Hermeticum, e compare o tom com o Caibalion.',r:F('O Divino Pimandro (tradução de 1650)','https://sacred-texts.com/eso/pym/index.htm','livro',30)},
+  {s:'leis',k:'ler',t:'Contraponto: leia como os historiadores veem as diferenças entre o Caibalion e a Hermetica antiga.',r:C('O Caibalion — Wikipedia','https://en.wikipedia.org/wiki/The_Kybalion','artigo',15)},
+  {s:'helio',k:'ver',t:'Assista 15 min de uma palestra do Hélio Couto. Anote cada vez que ele usar “quântico”.',r:B('Hélio Couto — palestras','Hélio Couto palestra',15)},
+  {s:'quantmist',k:'ver',t:'Veja um físico explicar o experimento da dupla fenda.',r:B('O experimento da dupla fenda','experimento dupla fenda explicado',15)},
+  {s:'quantmist',k:'ler',t:'Contraponto: leia a introdução do texto do físico e filósofo Osvaldo Pessoa Jr. sobre o misticismo quântico.',r:C('O fenômeno cultural do misticismo quântico — Osvaldo Pessoa Jr. (PDF)','https://opessoa.fflch.usp.br/sites/opessoa.fflch.usp.br/files/MQ-Paraiba-Scan.pdf','artigo',40)},
+  {s:'multi',k:'ler',t:'Leia a introdução do verbete sobre a interpretação dos muitos mundos.',r:R('Muitos Mundos — Stanford Encyclopedia','https://plato.stanford.edu/entries/qm-manyworlds/','artigo',30)},
+  {s:'quantmist',k:'escrever',t:'Em 1 página: nessas fontes, onde a metáfora vira afirmação sobre a realidade? O que fica de bonito mesmo assim?'}]},
+ {id:'obra',name:'Do tédio à obra',desc:'Recuperar a atenção e a criatividade numa era de telas e IA.',steps:[
+  {s:'tedio',k:'ver',t:'Assista à palestra sobre tédio e ideias.',r:R('Manoush Zomorodi — o tédio e as ideias brilhantes (TED)','https://www.ted.com/talks/manoush_zomorodi_how_boredom_can_lead_to_your_most_brilliant_ideas','vídeo',17)},
+  {s:'dopamina',k:'ler',t:'Leia o texto sobre como sair da cultura da dopamina.',r:R('Ted Gioia — como sair da cultura da dopamina','https://www.honest-broker.com/p/how-to-break-free-from-dopamine-culture','artigo',15)},
+  {s:'dopamina',k:'ler',t:'Contraponto: leia a resposta crítica de L. M. Sacasas à tese da cultura da dopamina.',r:C('Desejo, dopamina e a internet — L. M. Sacasas','https://theconvivialsociety.substack.com/p/desire-dopamine-and-the-internet','substack',20)},
+  {s:'paginas',k:'fazer',t:'Comece as páginas matinais: 3 páginas à mão ao acordar, por 7 dias. Leia a entrevista antes.',r:R('Julia Cameron ainda mostra o caminho — PEN America','https://pen.org/?p=36656','artigo',15)},
+  {s:'paginas',k:'ler',t:'Contraponto: leia uma resenha cética e afetuosa do livro.',r:C('Resenha de The Artist’s Way — Thing of Things','https://thingofthings.substack.com/p/book-review-the-artists-way','substack',15)},
+  {s:'encontro',k:'ir',t:'Faça um encontro com o artista: 2 horas sozinha num lugar novo de Barcelona, com o celular guardado.'},
+  {s:'criaria',k:'fazer',t:'Faça a mesma peça duas vezes: à mão em 30 min e com IA. Compare em qual há mais de você.'},
+  {s:'criaria',k:'escrever',t:'Em 1 página: que obra sua só existe se você desligar a tela?'}]},
+ {id:'ceu',name:'O céu como linguagem',desc:'Astrologia, cabala e cosmos: entre símbolo, ciência e estética.',steps:[
+  {s:'astrologia',k:'ver',t:'Entenda o básico do mapa astral: planetas, signos e casas.',r:B('Mapa astral: planetas, signos e casas','mapa astral básico planetas casas',20)},
+  {s:'astrologia',k:'ler',t:'Contraponto: leia como a ciência testou a astrologia.',r:C('Astrologia e ciência — Wikipedia','https://en.wikipedia.org/wiki/Astrology_and_science','artigo',20)},
+  {s:'astrologia',k:'ler',t:'Fonte original do contraponto: leia o resumo e o método do teste duplo-cego de Shawn Carlson.',r:F('Teste duplo-cego da astrologia — Carlson (preprint, 1983)','https://escholarship.org/uc/item/0b40b045','artigo',40)},
+  {s:'cabala',k:'ler',t:'Leia 1 capítulo sobre as doutrinas da Cabala.',r:R('The Kabbalah, Ginsburg','https://www.gutenberg.org/ebooks/69243','livro',30)},
+  {s:'minhoca',k:'ver',t:'Veja o que a física diz de verdade sobre buracos de minhoca.',r:R('PBS Space Time — buracos de minhoca','https://www.pbs.org/video/will-wormholes-allow-fast-interstellar-travel-swsxrf','vídeo',15)},
+  {s:'cosmica',k:'ir',t:'Vá a uma sessão de observação no Observatori Fabra (confira a programação) ou suba aos Bunkers del Carmel numa noite limpa.'},
+  {s:'cosmica',k:'escrever',t:'Monte um moodboard de 9 imagens: o céu como símbolo e o céu como ciência. Escreva o que cada metade te faz sentir.'}]},
+ {id:'mente',name:'A mente que muda',desc:'Neuroplasticidade, crenças e lei da atração: o que se sustenta?',steps:[
+  {s:'neuroplast',k:'ouvir',t:'Ouça o episódio curto sobre como o foco muda o cérebro.',r:R('Huberman — Essentials: como o foco muda o cérebro','https://www.hubermanlab.com/episode/essentials-how-to-focus-to-change-your-brain','podcast',30)},
+  {s:'neuroplast',k:'ler',t:'Contraponto: leia o que a metáfora de “religar o cérebro” erra.',r:C('O que a metáfora de “religar o cérebro” erra — Aeon','https://aeon.co/essays/what-the-metaphor-of-rewiring-gets-wrong-about-neuroplasticity','artigo',20)},
+  {s:'nervoso',k:'fazer',t:'Por 7 dias, faça 5 min de respiração 4-6 antes de estudar. Anote se o foco muda.'},
+  {s:'reprog',k:'fazer',t:'Escolha uma crença (“não sou boa em X”) e, por 14 dias, anote uma prova diária do contrário.'},
+  {s:'atracao',k:'ler',t:'Fonte original: leia o primeiro capítulo de Wattles (1910).',r:F('A Ciência de Ficar Rico, Wattles','https://www.gutenberg.org/ebooks/59844','livro',20)},
+  {s:'atracao',k:'ler',t:'Contraponto: leia a pesquisa de Gabriele Oettingen sobre fantasias positivas.',r:C('Pensamento positivo realiza sonhos? — Greater Good','https://greatergood.berkeley.edu/article/item/can_positive_thinking_really_make_dreams_come_true','artigo',10)},
+  {s:'atracao',k:'escrever',t:'Em 1 página: o que da lei da atração sobrevive ao que você leu e testou?'}]}
+];
+const K2={ler:'Ler',ouvir:'Ouvir',ver:'Ver',fazer:'Fazer',escrever:'Escrever',ir:'Ir'};
+const TODO={substack:'Leia 1 post (o mais recente ou um do “Top”). Anote 1 frase que você usaria num conteúdo seu.',curso:'Faça só 1 lição. Parar no meio é permitido; abrir outra coisa não.',vídeo:'Assista 1 vídeo e pause uma vez para anotar a ideia principal.',livro:'Leia 1 capítulo. Escreva o trecho que ficou com suas palavras.',artigo:'Leia 1 texto (ou 1 seção). Anote uma pergunta que ele te deixou.',podcast:'Ouça no tempo indicado, de preferência caminhando. Anote 1 coisa para testar.',explorar:'Escolha UMA newsletter da lista e assine. Só uma — a roleta cuida do resto.',busca:'Assista ao primeiro resultado que parecer bom. Não abra uma segunda aba.'};
+const PAL=['#e6ff4d','#ff6b8b','#5ee6c9','#ffb547','#b69cff','#6fd3ff','#ff8a5c','#9df27a','#f78fe3','#ffd84d','#7ce0ff','#ffa3a3','#c3f25a','#d7a6ff','#4de0a6','#ffc27a','#ff9ad5','#a6f0ff','#f5e663','#ffb3c7','#8ef0c8','#c9b6ff'];
+const TIMES=[[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[0,'Tanto faz']];
+const MODES=[['tema','Por tema (com estrelas)'],['tudo','Surpresa total'],['exp','Experiência prática']];
+const KIND={ir:'Ir',ouvir:'Ouvir',ver:'Ver',fazer:'Fazer'};
+
+let st;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){st=null}
+if(!st||!Array.isArray(st.topics)){
+ st=Object.assign(DEFAULT(),{hist:[],time:30,mode:'tema',focus:''});
+ try{const o=JSON.parse(localStorage.getItem(OLD)||'null');if(o&&Array.isArray(o.hist))st.hist=o.hist.map(h=>Object.assign({sub:''},h))}catch(e){}
+}
+st.links=st.links||[];
+{const DD=DEFAULT();DD.topics.forEach(t=>{if(!st.topics.some(x=>x.id===t.id)&&!(st.removed||[]).includes(t.id))st.topics.push(t)});const have=new Set(st.topics.flatMap(t=>t.subs.map(s=>s.id)));DD.links.forEach(l=>{if(have.has(l[0])&&have.has(l[1])&&!st.links.some(x=>(x[0]===l[0]&&x[1]===l[1])||(x[0]===l[1]&&x[1]===l[0])))st.links.push(l)})}
+st.notes=st.notes||[];st.trails=st.trails||{};
+{const DD=DEFAULT(),rm=new Set(st.removedRes||[]),M={};st.topics.forEach(t=>t.subs.forEach(s=>M[s.id]=s));DD.topics.forEach(t=>t.subs.forEach(s=>{const m=M[s.id];if(!m)return;s.res.forEach(r=>{const ex=m.res.find(x=>x.title===r.title);if(ex){if(r.lv&&!ex.lv)ex.lv=r.lv}else if(!rm.has(r.title))m.res.push(r)})}))}
+{const D=DEFAULT().links;st.links.forEach(l=>{if(!l[3]){const d=D.find(x=>(x[0]===l[0]&&x[1]===l[1])||(x[0]===l[1]&&x[1]===l[0]));if(d)l[3]=d[3]}})}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const color=t=>PAL[st.topics.indexOf(t)%PAL.length];
+const href=r=>r.url||yt(r.q||r.title);
+const fits=r=>!st.time||r.min<=st.time;
+const LV={entrada:'Porta de entrada',mergulho:'Mergulho',fonte:'Fonte original',contra:'Contraponto'},LVK=['entrada','mergulho','fonte','contra'];
+const lvOf=r=>r.lv||(/gutenberg|wikisource|sacred-texts|simulation\.pdf|escholarship/.test(r.url||'')?'fonte':(r.type==='curso'||r.type==='podcast'||r.min>=40)?'mergulho':'entrada');
+const autoContra=s=>Object.assign(B('Crítica a “'+s.name+'” (busca)','crítica '+s.name,15),{lv:'contra',id:'auto-'+s.id});
+function levels(s){const g=LVK.map(k=>({k,res:s.res.filter(r=>lvOf(r)===k)}));if(!g[3].res.length)g[3].res=[autoContra(s)];return g}
+const lvTag=r=>`<span class="lv lv-${lvOf(r)}">${LV[lvOf(r)]}</span>`;
+const today=()=>new Date().toLocaleDateString('pt-BR');
+function subOptions(ex){return st.topics.map(t=>`<optgroup label="${esc(t.name)}">${t.subs.filter(s=>s.id!==ex).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}
+function cadForm(sid,ph,closed){return `<details class="cad"${closed?'':' open'}><summary>Caderno de campo${closed?' (abra para anotar)':''}</summary>
+ <label>Pergunta que eu levei<input id="cq" placeholder="O que eu queria descobrir?"></label>
+ <label>A ideia, com as minhas palavras<textarea id="ci" rows="2" placeholder="${esc(ph||'Sem copiar: como você explicaria a alguém?')}"></textarea></label>
+ <label>Isso conversa com…<select id="cc"><option value="">Nenhum subtema</option>${subOptions(sid)}</select></label>
+ <label>Do que eu discordo ou duvido<textarea id="cd" rows="2"></textarea></label></details>`}
+const cv=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+function saveCad(sid,title){const n={id:rid(),date:today(),sub:sid,title,q:cv('cq'),i:cv('ci'),c:cv('cc'),d:cv('cd')};if(!(n.q||n.i||n.c||n.d))return '';st.notes.push(n);if(n.c&&!st.links.some(l=>(l[0]===sid&&l[1]===n.c)||(l[1]===sid&&l[0]===n.c))){st.links.push([sid,n.c,n.q||'Conexão do meu caderno',null,1]);return 'fio'}return 'nota'}
+function studied(){const S=new Set(st.notes.map(n=>n.sub)),byName={};st.topics.forEach(t=>t.subs.forEach(s=>byName[s.name]=s.id));st.hist.forEach(h=>{if(h.sid)S.add(h.sid);else if(byName[h.sub])S.add(byName[h.sub])});Object.entries(st.trails).forEach(([id,n])=>{const T=TRAILS.find(x=>x.id===id);if(T)T.steps.slice(0,n).forEach(x=>S.add(x.s))});return S}
+const active=()=>st.topics.filter(t=>t.on&&t.subs.some(s=>s.res.length));
+const findSub=id=>{for(const t of st.topics)for(const s of t.subs)if(s.id===id)return{t,s};return null};
+const threadsOf=id=>st.links.filter(l=>l[0]===id||l[1]===id).map(l=>({other:findSub(l[0]===id?l[1]:l[0]),q:l[2]||'',x:l[3]})).filter(x=>x.other);
+const expLine=x=>x?`<span class="xp"><span class="xk">${KIND[x.k]||'Fazer'}</span>${esc(x.t)} <span class="mins">· ${x.m} min</span></span>`:'';
+
+function chips(){
+ $('times').innerHTML=TIMES.map(([v,l])=>`<button class="chip" data-t="${v}" aria-pressed="${st.time===v}">${l}</button>`).join('');
+ $('modes').innerHTML=MODES.map(([v,l])=>`<button class="chip" data-m="${v}" aria-pressed="${st.mode===v}">${l}</button>`).join('');
+}
+let rot=0;
+function wheel(){
+ const A=active(),s=$('wheel');
+ if(!A.length){s.innerHTML='<circle r="200" fill="#ffffff22"/><text text-anchor="middle" fill="#fff" font-size="16">Ligue um tema</text>';return}
+ const n=A.length,a=2*Math.PI/n,fs=n>19?8.5:n>14?9.5:n>11?10.5:12.5;
+ s.innerHTML='<circle r="206" fill="#fff"/>'+A.map((t,i)=>{
+  const a0=i*a-Math.PI/2,a1=a0+a,deg=(a0+a/2)*180/Math.PI;
+  const name=t.name.length>17?t.name.slice(0,16)+'…':t.name;
+  const p=n===1?`<circle r="200" fill="${color(t)}"/>`:`<path d="M0 0L${200*Math.cos(a0)} ${200*Math.sin(a0)}A200 200 0 0 1 ${200*Math.cos(a1)} ${200*Math.sin(a1)}Z" fill="${color(t)}" stroke="#fff" stroke-width="2.5"/>`;
+  const fl=Math.cos(a0+a/2)<0;return p+`<text transform="rotate(${fl?deg+180:deg}) translate(${fl?-128:128} 0)" text-anchor="middle" dominant-baseline="middle" font-family="Unbounded,sans-serif" font-size="${fs}" font-weight="700" fill="#10133a">${esc(name)}</text>`;
+ }).join('');
+}
+const pickW=(list,w)=>{let r=Math.random()*list.reduce((s,x)=>s+w(x),0);for(const x of list){r-=w(x);if(r<=0)return x}return list[list.length-1]};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let spinning=false,last=null;
+function spin(skipId){
+ if(spinning)return;
+ const A=active();if(!A.length){$('mission').innerHTML='<p class="empty">Nenhum tema ligado. Ligue pelo menos um em “Meus temas”.</p>';return}
+ if(st.mode==='exp'){const on=new Set(A.flatMap(t=>t.subs.map(s=>s.id)));const L=st.links.filter(l=>l[3]&&(on.has(l[0])||on.has(l[1]))&&(!st.time||l[3].m<=st.time)&&l!==skipId);if(!L.length)return noFit();const l=rnd(L),f=findSub(on.has(l[0])?l[0]:l[1]);return go(f.t,()=>{last={link:l};showExp()})}
+ const pool=A.flatMap(t=>t.subs.flatMap(s=>s.res.filter(r=>fits(r)&&r.id!==skipId).map(r=>({t,s,r}))));
+ if(!pool.length)return noFit();
+ let pick;
+ if(st.mode==='tudo')pick=rnd(pool);
+ else{const t=pickW([...new Set(pool.map(x=>x.t))],t=>t.util||1);pick=rnd(pool.filter(x=>x.t===t))}
+ go(pick.t,()=>{last=pick;show()});
+}
+function go(topic,after){
+ const A=active(),n=A.length,seg=360/n,centre=Math.max(0,A.indexOf(topic))*seg+seg/2,jit=(Math.random()-.5)*seg*.6;
+ rot+=360*5+((360-centre-jit)-(rot%360)+360)%360;
+ spinning=true;$('wheel').style.transform=`rotate(${rot}deg)`;
+ $('mission').innerHTML='<p class="empty">Girando…</p>';
+ const done=()=>{spinning=false;after()};
+ matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,4300);
+}
+function showExp(){
+ const l=last.link,a=findSub(l[0]),b=findSub(l[1]),x=l[3];
+ $('mission').innerHTML=`<span class="tag" style="background:${color(a.t)}">${esc(a.s.name)}</span> <span class="tag" style="background:${color(b.t)}">${esc(b.s.name)}</span>
+ <h3>${KIND[x.k]}: ${esc(x.t)}</h3>
+ <div class="meta">experiência prática · cerca de ${x.m} min</div>
+ ${l[2]?`<div class="todo"><strong>Leve esta pergunta:</strong> ${esc(l[2])}</div>`:''}
+ ${cadForm(a.s.id,'O que eu senti ou percebi?',1)}
+ <div class="row"><button id="doneExp">Fiz ✓</button><button id="skipExp">Não hoje, outra</button><button class="pick2" data-go="${esc(a.s.id)}">Ler sobre ${esc(a.s.name)}</button></div>`;
+}
+function noFit(){$('mission').innerHTML=`<p class="empty">Nada cabe em ${st.time} min nos temas ligados. Escolha mais tempo ou “Tanto faz”.</p>`}
+function studySub(id,via){
+ const f=findSub(id);if(!f)return;
+ const rs=f.s.res.filter(fits),list=rs.length?rs:f.s.res;
+ if(!list.length){$('mission').innerHTML='<p class="empty">Esse subtema ainda não tem links. Adicione um em “Meus temas”.</p>';return}
+ last={t:f.t,s:f.s,r:rnd(list),via:via&&via.q,vx:via&&via.x};show();
+ document.querySelector('.hero').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function threadButtons(id,cls){
+ return threadsOf(id).map(x=>`<button class="thread ${cls||''}" data-go="${esc(x.other.s.id)}"><b><span class="dot" style="background:${color(x.other.t)};width:10px;height:10px"></span> ${esc(x.other.s.name)}</b><i>${esc(x.q||x.other.t.name)}</i>${expLine(x.x)}</button>`).join('');
+}
+function show(){
+ const {t,s,r,via,vx}=last;
+ const th=threadButtons(s.id),ls=levels(s),nx=ls.slice(LVK.indexOf(lvOf(r))+1).find(x=>x.res.length);
+ $('mission').innerHTML=`${via?`<p class="small" style="margin:0 0 8px">Seguindo o fio: “${esc(via)}”</p>`:''}<span class="tag" style="background:${color(t)}">${esc(t.name)} › ${esc(s.name)}</span>
+ <h3>${esc(r.title)}</h3>
+ <div class="meta">${lvTag(r)}${esc(r.type)} · cerca de ${r.min} min</div>
+ <div class="todo"><strong>Missão:</strong> ${esc(TODO[r.type]||'Dedique só o tempo indicado e anote 1 ideia.')}</div>
+ <a class="open" href="${esc(href(r))}" target="_blank" rel="noopener">Abrir o link ↗</a>
+ ${cadForm(s.id,'',1)}
+ <div class="row"><button id="done">Concluí ✓</button><button id="skip">Não hoje, outra</button>${nx?`<button id="deeper" data-lv="${nx.k}">Ir mais fundo: ${LV[nx.k]} ↓</button>`:''}</div>
+ ${vx?`<div class="todo" style="margin-top:16px"><strong>Na prática:</strong> ${expLine(vx)}</div>`:''}
+ ${th?`<div class="threads"><span class="small">Se ainda tiver energia, siga um fio:</span>${th}</div>`:''}`;
+}
+
+/* ---------- teia ---------- */
+let sel=null;
+function stars(){let s='',x=12345;const r=()=>(x=(x*16807)%2147483647)/2147483647;for(let i=0;i<140;i++)s+=`<circle cx="${(r()*1280-640).toFixed(0)}" cy="${(r()*1280-640).toFixed(0)}" r="${(r()*1.6+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.5+.15).toFixed(2)}"/>`;return s}
+const STARS=stars();
+function layout(){
+ const P={},N=st.topics.length||1;
+ st.topics.forEach((t,i)=>{
+  const a=i/N*2*Math.PI-Math.PI/2,w=2*Math.PI/N*.78,k=t.subs.length;
+  P[t.id]={x:150*Math.cos(a),y:150*Math.sin(a),a,t};
+  t.subs.forEach((s,j)=>{const b=a+(k>1?(j-(k-1)/2)*(w/(k-1||1)):0),r=300+(j%2)*26;P[s.id]={x:r*Math.cos(b),y:r*Math.sin(b),a:b,r,t,s}});
+ });
+ return P;
+}
+function lab(p,txt,r0,size,weight,fill,inward){
+ let deg=p.a*180/Math.PI,flip=Math.cos(p.a)<0;
+ const r=r0,x=r*Math.cos(p.a),y=r*Math.sin(p.a);
+ let anchor=inward?(flip?'start':'end'):(flip?'end':'start');
+ if(flip)deg+=180;
+ return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${deg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="${anchor}" dominant-baseline="middle" font-size="${size}" font-weight="${weight}" fill="${fill}" paint-order="stroke" stroke="#0b0e2a" stroke-width="4" stroke-linejoin="round">${esc(txt)}</text>`;
+}
+function map(){
+ const ST=studied(),P=layout(),svg=$('map');svg.setAttribute('viewBox','-585 -585 1170 1170');
+ const near=new Set();if(sel){near.add(sel);threadsOf(sel).forEach(x=>near.add(x.other.s.id))}
+ const foc=st.focus;
+ const dim=(sid,tid)=>(sel&&!near.has(sid))||(foc&&tid!==foc&&!(sel&&near.has(sid)));
+ let g=STARS;
+ st.links.forEach(([a,b])=>{const p=P[a],q=P[b];if(!p||!q)return;
+  const hot=sel&&(a===sel||b===sel),fo=foc&&(p.t.id===foc||q.t.id===foc);
+  const op=hot?.95:sel?.06:foc?(fo?.7:.06):.28;
+  g+=`<path d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${((p.x+q.x)*.22).toFixed(1)} ${((p.y+q.y)*.22).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}" fill="none" stroke="${hot?'#e6ff4d':color(p.t)}" stroke-width="${hot?3:1.6}" opacity="${op}"/>`});
+ st.topics.forEach(t=>{const p=P[t.id],d=foc&&foc!==t.id;
+  t.subs.forEach(s=>{const q=P[s.id];g+=`<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${color(t)}" stroke-width="1" opacity="${d||sel?.12:.35}"/>`});
+  g+=`<g class="node" data-topic="${esc(t.id)}" opacity="${d?.25:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="15" fill="${color(t)}" stroke="#0b0e2a" stroke-width="3"/><title>${esc(t.name)}</title></g>`;
+ });
+ st.topics.forEach(t=>t.subs.forEach(s=>{const q=P[s.id],d=dim(s.id,t.id),on=s.id===sel;
+  g+=`<g class="node" tabindex="0" role="button" aria-label="${esc(s.name)}" data-sub="${esc(s.id)}" opacity="${d?.22:1}">${ST.has(s.id)?`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="14" fill="none" stroke="#fff" stroke-width="2"/>`:''}<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${on?12:8}" fill="${on?'#e6ff4d':color(t)}" stroke="${on?'#fff':'none'}" stroke-width="2"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="20" fill="transparent"/>${lab(q,s.name.length>30?s.name.slice(0,29)+'…':s.name,q.r+16,15,on?700:500,on?'#e6ff4d':'#eef0ff',false)}</g>`}));
+ svg.innerHTML=g;
+}
+function panel(){
+ const el=$('panel');
+ if(!sel&&st.focus){const t=st.topics.find(x=>x.id===st.focus);if(t){el.innerHTML=`<span class="tag" style="background:${color(t)}">Tema</span><h3>${esc(t.name)}</h3><p class="small">Escolha um subtema para ver links e fios:</p>${t.subs.map(s=>`<button class="thread pick" data-go="${esc(s.id)}"><b>${esc(s.name)}</b><i>${s.res.length} links · ${threadsOf(s.id).length} fios</i></button>`).join('')}`;return}}
+ if(!sel){el.innerHTML=`<p class="small" style="margin:0">Nenhum ponto escolhido.</p><h3>Por onde começar?</h3><p class="small">Toque num ponto da teia, num tema da legenda ou sorteie um subtema para explorar os fios dele.</p><button id="randSub" style="color:#e6ff4d">Sortear um subtema</button><p class="small" style="margin-top:16px">${st.topics.reduce((n,t)=>n+t.subs.length,0)} subtemas · ${st.links.length} fios · ${studied().size} estudados</p>`;return}
+ const f=findSub(sel);if(!f){sel=null;return panel()}
+ const opts=st.topics.map(t=>`<optgroup label="${esc(t.name)}">${t.subs.filter(s=>s.id!==sel).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
+ el.innerHTML=`<span class="tag" style="background:${color(f.t)}">${esc(f.t.name)}</span><h3>${esc(f.s.name)}</h3>
+ ${levels(f.s).map(g=>`<p class="lvh">${LV[g.k]}</p><ul>${g.res.map(r=>`<li><a href="${esc(href(r))}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="small">· ${esc(r.type)} · ${r.min} min</span></li>`).join('')||'<li class="small">Ainda vazio. Adicione em “Meus temas”.</li>'}</ul>`).join('')}
+ <div class="row"><button id="studyNow" style="background:#e6ff4d;color:#10133a;border-color:#e6ff4d">Estudar isso agora</button><button id="clearSel" style="color:#eef0ff">Fechar</button></div>
+ <p class="small" style="margin:18px 0 0">Fios (${threadsOf(sel).length})</p>${threadButtons(sel,'pick')||'<p class="small">Nenhum fio ainda.</p>'}
+ <details class="add"><summary style="color:#9aa4ff">+ Conectar com outro subtema</summary>
+  <form id="linkForm" class="form"><select class="full" name="to" aria-label="Subtema">${opts}</select><input class="full" name="q" placeholder="Pergunta-ponte (opcional)"><select name="k" aria-label="Tipo de experiência"><option value="fazer">Fazer</option><option value="ir">Ir</option><option value="ouvir">Ouvir</option><option value="ver">Ver</option></select><input name="m" type="number" min="5" step="5" value="30" aria-label="Minutos"><input class="full" name="xt" placeholder="Experiência prática (opcional): um lugar, algo para ouvir, ver ou fazer"><button class="full" style="color:#eef0ff">Criar fio</button></form></details>`;
+}
+function focusSel(){$('focus').innerHTML='<option value="">Todos os temas</option>'+st.topics.map(t=>`<option value="${esc(t.id)}"${st.focus===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}
+function legend(){$('legend').innerHTML=st.topics.map(t=>`<button class="lg" data-topic="${esc(t.id)}" aria-pressed="${st.focus===t.id}"><span class="dot" style="background:${color(t)};width:10px;height:10px"></span>${esc(t.name)}</button>`).join('')}
+function teia(){focusSel();legend();map();panel()}
+function pickNode(id){sel=sel===id?null:id;map();panel()}
+
+/* ---------- temas, histórico ---------- */
+function topicsUI(){
+ $('topics').innerHTML=st.topics.map((t,ti)=>`<article class="tp ${t.on?'':'off'}" data-ti="${ti}">
+  <div class="tphead"><h3><span class="dot" style="background:${color(t)}"></span>${esc(t.name)}</h3><button class="switch" data-act="toggle">${t.on?'Na roda':'Fora da roda'}</button></div>
+  <div class="tphead"><div class="stars" role="group" aria-label="Utilidade">${[1,2,3].map(v=>`<button data-act="util" data-v="${v}" class="${v<=t.util?'on':''}" aria-label="${v} estrela${v>1?'s':''}">★</button>`).join('')}</div><span class="small">${['','curiosidade','útil','prioridade'][t.util]}</span></div>
+  ${t.subs.map((s,si)=>`<div class="sub"><h4>${esc(s.name)} <span class="mins">· ${threadsOf(s.id).length} fios</span></h4><ul class="res">${s.res.map((r,ri)=>`<li><a href="${esc(href(r))}" target="_blank" rel="noopener">${esc(r.title)}</a><span class="mins">${LV[lvOf(r)]} · ${esc(r.type)} · ${r.min} min</span><button class="x" data-act="delres" data-si="${si}" data-ri="${ri}" aria-label="Remover ${esc(r.title)}">×</button></li>`).join('')||'<li class="small">Sem links ainda.</li>'}</ul></div>`).join('')}
+  <details class="add"><summary>+ Link ou subtema</summary>
+   <form class="form" data-act="addres">
+    <select class="full" name="si" aria-label="Subtema">${t.subs.map((s,si)=>`<option value="${si}">${esc(s.name)}</option>`).join('')}<option value="new">+ Novo subtema…</option></select>
+    <input class="full" name="newsub" placeholder="Nome do novo subtema (se escolheu “Novo”)">
+    <input class="full" name="title" placeholder="Título do link (opcional se só criar subtema)">
+    <input class="full" name="url" type="url" placeholder="https://… (vazio = busca no YouTube pelo título)">
+    <select name="type">${Object.keys(TODO).map(k=>`<option>${k}</option>`).join('')}</select>
+    <input name="min" type="number" min="5" step="5" value="15" aria-label="Minutos">
+    <select class="full" name="lv" aria-label="Nível"><option value="">Nível automático</option><option value="entrada">Porta de entrada</option><option value="mergulho">Mergulho</option><option value="fonte">Fonte original</option><option value="contra">Contraponto</option></select>
+    <button class="full">Salvar</button>
+   </form></details>
+  <div class="row"><button class="x" style="width:auto;padding:0 8px;font-size:14px" data-act="deltopic">Apagar tema</button></div>
+ </article>`).join('');
+}
+function histUI(){
+ const H=st.hist;
+ if(!H.length){$('hist').innerHTML='<p class="empty">Nada concluído ainda. A primeira missão é a mais difícil — gire lá em cima.</p>';return}
+ const tot={};H.forEach(h=>tot[h.topic]=(tot[h.topic]||0)+h.min);
+ const max=Math.max(...Object.values(tot)),all=H.reduce((s,h)=>s+h.min,0);
+ $('hist').innerHTML=`<h2 style="font-size:28px">${H.length} missões · ${Math.round(all/6)/10} h estudadas</h2>
+ <div style="margin:18px 0 26px;display:grid;gap:8px">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4.5em;gap:10px;align-items:center"><span>${esc(k)}</span><span style="height:14px;border-radius:7px;background:var(--blue);width:${v/max*100}%"></span><span class="small" style="text-align:right;white-space:nowrap">${v} min</span></div>`).join('')}</div>
+ <ul class="res">${H.slice().reverse().map(h=>`<li style="display:block"><strong>${esc(h.title)}</strong> <span class="mins">· ${esc(h.topic)}${h.sub?' › '+esc(h.sub):''} · ${esc(h.date)} · ${h.min} min</span>${h.note?`<div class="small">“${esc(h.note)}”</div>`:''}</li>`).join('')}</ul>`;
+}
+function trailsUI(){
+ $('tcards').innerHTML=TRAILS.map(T=>{const n=Math.min(st.trails[T.id]||0,T.steps.length);return `<button class="tcard" data-trail="${T.id}" aria-pressed="${st.openTrail===T.id}"><b>${esc(T.name)}</b><i>${esc(T.desc)}</i><span class="bar"><span style="width:${n/T.steps.length*100}%"></span></span><span class="small">${n===T.steps.length?'Concluída':n?`Passo ${n+1} de ${T.steps.length}`:`${T.steps.length} passos`}</span></button>`}).join('');
+ const T=TRAILS.find(x=>x.id===st.openTrail);if(!T){$('tdetail').innerHTML='';return}
+ const n=st.trails[T.id]||0;
+ $('tdetail').innerHTML=`<div class="tdet"><h3>${esc(T.name)}</h3><p class="small" style="margin:6px 0 0">${esc(T.desc)}</p><ol class="steps">${T.steps.map((x,i)=>{const f=findSub(x.s),cls=i<n?'done':i===n?'cur':'';
+  const head=`<span class="k">${K2[x.k]||'Fazer'}</span>${f?` · <span class="small">${esc(f.t.name)} › ${esc(f.s.name)}</span>`:''}<div>${esc(x.t)}</div>`;
+  if(i!==n)return `<li class="step ${cls}">${head}</li>`;
+  return `<li class="step cur">${head}${x.r?`<p style="margin:10px 0 0">${lvTag(x.r)}<a href="${esc(href(x.r))}" target="_blank" rel="noopener">${esc(x.r.title)}</a> <span class="small">· ${esc(x.r.type)} · ${x.r.min} min</span></p>`:''}${cadForm(x.s,x.k==='escrever'?'Escreva aqui (ou no papel e cole depois)':'')}<div class="row"><button data-tstep="${T.id}" style="background:var(--blue);color:#fff;border-color:var(--blue)">Concluí este passo ✓</button></div></li>`}).join('')}</ol>
+  ${n>=T.steps.length?`<p><strong>Trilha concluída.</strong> Releia o seu caderno desta trilha antes de começar outra.</p>`:''}<div class="row"><button data-treset="${T.id}">Recomeçar a trilha</button></div></div>`;
+}
+function notesUI(){
+ const sel2=$('cadf');if(!sel2)return;const cur=sel2.value;
+ const tops=st.topics.filter(t=>st.notes.some(n=>t.subs.some(s=>s.id===n.sub)));
+ sel2.innerHTML='<option value="">Todo o caderno</option>'+tops.map(t=>`<option value="${esc(t.id)}"${cur===t.id?' selected':''}>${esc(t.name)}</option>`).join('');
+ const list=notesFiltered();
+ $('cadlist').innerHTML=list.length?list.slice().reverse().map(n=>{const f=findSub(n.sub),c=n.c&&findSub(n.c);return `<article class="tp" style="margin-top:12px"><span class="small">${esc(n.date)} · ${f?esc(f.t.name)+' › '+esc(f.s.name):''}</span><h3 style="font-size:16px;margin:6px 0">${esc(n.title)}</h3>${n.q?`<p><b>Pergunta:</b> ${esc(n.q)}</p>`:''}${n.i?`<p><b>Ideia:</b> ${esc(n.i)}</p>`:''}${c?`<p><b>Conecta com:</b> ${esc(c.s.name)}</p>`:''}${n.d?`<p><b>Discordo/duvido:</b> ${esc(n.d)}</p>`:''}</article>`}).join(''):'<p class="empty">O caderno ainda está vazio. Ele se enche quando você conclui uma missão, uma experiência ou um passo de trilha.</p>';
+}
+function notesFiltered(){const tf=($('cadf')||{}).value;if(!tf)return st.notes;const t=st.topics.find(x=>x.id===tf);return t?st.notes.filter(n=>t.subs.some(s=>s.id===n.sub)):st.notes}
+function md(){return '# Caderno de campo\n\n'+notesFiltered().map(n=>{const f=findSub(n.sub),c=n.c&&findSub(n.c);return `## ${n.date} — ${f?f.t.name+' › '+f.s.name:''}\n\n**Fonte:** ${n.title}\n`+(n.q?`\n**Pergunta:** ${n.q}\n`:'')+(n.i?`\n**Ideia (com minhas palavras):** ${n.i}\n`:'')+(c?`\n**Conecta com:** ${c.s.name}\n`:'')+(n.d?`\n**Discordo/duvido:** ${n.d}\n`:'')}).join('\n')}
+function all(){chips();wheel();trailsUI();teia();topicsUI();histUI();notesUI();save()}
+
+document.addEventListener('click',e=>{
+ const lg=e.target.closest('.lg');if(lg){st.focus=st.focus===lg.dataset.topic?'':lg.dataset.topic;save();teia();return}
+ const node=e.target.closest('.node');
+ if(node){if(node.dataset.sub)pickNode(node.dataset.sub);else{st.focus=st.focus===node.dataset.topic?'':node.dataset.topic;save();teia()}return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){if(b.classList.contains('pick')){sel=b.dataset.go;map();panel();return}const from=last&&last.s?last.s.id:null,l=from&&st.links.find(l=>(l[0]===from&&l[1]===b.dataset.go)||(l[1]===from&&l[0]===b.dataset.go));studySub(b.dataset.go,l?{q:l[2],x:l[3]}:null);return}
+ if(b.dataset.trail){st.openTrail=st.openTrail===b.dataset.trail?'':b.dataset.trail;save();trailsUI();return}
+ if(b.dataset.tstep){const T=TRAILS.find(x=>x.id===b.dataset.tstep),i=st.trails[T.id]||0,x=T.steps[i];if(!x)return;const title=x.r?x.r.title:x.t,note=cv('ci');saveCad(x.s,title);const f=findSub(x.s);st.hist.push({topic:'Trilha: '+T.name,sub:f?f.s.name:'',sid:x.s,title,min:x.r?x.r.min:20,note,date:today()});st.trails[T.id]=i+1;all();$('tdetail').scrollIntoView({block:'nearest'});return}
+ if(b.dataset.treset){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para recomeçar (o caderno fica)';return}st.trails[b.dataset.treset]=0;all();return}
+ if(b.id==='cadcopy'){const t=md();navigator.clipboard.writeText(t).then(()=>$('cadmsg').textContent='Copiado.',()=>{$('io').value=t;$('cadmsg').textContent='Não deu para copiar aqui. Use “Baixar .md”.'});return}
+ if(b.id==='caddl'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md()],{type:'text/markdown'}));a.download='caderno-de-campo.md';document.body.appendChild(a);a.click();a.remove();$('cadmsg').textContent='Se o download não começar, use “Copiar como Markdown”.'}catch(e){$('cadmsg').textContent='Use “Copiar como Markdown”.'}return}
+ if(b.dataset.t!==undefined){st.time=+b.dataset.t;chips();save();return}
+ if(b.dataset.m){st.mode=b.dataset.m;chips();save();return}
+ if(b.id==='go'||b.id==='hub'){spin();return}
+ if(b.id==='skip'&&last&&last.r){spin(last.r.id);return}
+ if(b.id==='done'&&last&&last.r){const note=cv('ci'),cm=saveCad(last.s.id,last.r.title);st.hist.push({topic:last.t.name,sub:last.s.name,sid:last.s.id,title:last.r.title,min:last.r.min,note,date:today()});save();histUI();notesUI();teia();const th=threadButtons(last.s.id);$('mission').innerHTML=`<p class="empty" style="margin:0">Feito! Está no histórico${cm?' e no caderno':''}.${cm==='fio'?' A conexão que você anotou virou um fio novo na teia.':''} Pode parar por hoje${th?' ou seguir um fio:':'.'}</p>${th?`<div class="threads">${th}</div>`:''}`;return}
+ if(b.id==='deeper'&&last&&last.s){const L=levels(last.s).find(x=>x.k===b.dataset.lv);if(L){last={t:last.t,s:last.s,r:rnd(L.res)};show()}return}
+ if(b.id==='studyNow'){studySub(sel,null);return}
+ if(b.id==='skipExp'&&last&&last.link){spin(last.link);return}
+ if(b.id==='doneExp'&&last&&last.link){const l=last.link,a=findSub(l[0]);const note=cv('ci');saveCad(l[0],l[3].t);st.hist.push({topic:'Experiências práticas',sub:a?a.s.name:'',sid:l[0],title:l[3].t,min:l[3].m,note,date:today()});save();histUI();notesUI();teia();$('mission').innerHTML='<p class="empty" style="margin:0">Vivido e anotado no histórico.</p>';last=null;return}
+ if(b.id==='clearSel'){sel=null;map();panel();return}
+ if(b.id==='randSub'){const subs=st.topics.flatMap(t=>t.subs);if(subs.length)pickNode(rnd(subs).id);return}
+ if(b.getAttribute('role')==='tab'){['temas','hist','cad','dados'].forEach(k=>{$('t-'+k).setAttribute('aria-selected',b.id==='t-'+k);$('p-'+k).hidden=b.id!=='t-'+k});return}
+ const card=b.closest('.tp[data-ti]');if(!card)return;
+ const t=st.topics[+card.dataset.ti],act=b.dataset.act;
+ if(act==='toggle')t.on=!t.on;
+ else if(act==='util')t.util=+b.dataset.v;
+ else if(act==='delres'){const rr=t.subs[+b.dataset.si].res.splice(+b.dataset.ri,1)[0];if(rr)st.removedRes=(st.removedRes||[]).concat(rr.title)}
+ else if(act==='deltopic'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar';return}const ids=new Set(t.subs.map(s=>s.id));st.links=st.links.filter(l=>!ids.has(l[0])&&!ids.has(l[1]));st.topics.splice(+card.dataset.ti,1);st.removed=(st.removed||[]).concat(t.id);if(st.focus===t.id)st.focus=''}
+ else return;
+ all();
+});
+document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.node[data-sub]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickNode(n.dataset.sub)}});
+$('cadf').addEventListener('change',()=>notesUI());
+$('focus').addEventListener('change',e=>{st.focus=e.target.value;save();legend();map();panel()});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,fd=new FormData(f);
+ if(f.id==='newTopic'){const id='t'+Date.now();st.topics.push({id,name:fd.get('name').trim(),util:+fd.get('util'),on:true,subs:[S('s'+Date.now(),fd.get('sub').trim(),[])]});all();return}
+ if(f.id==='linkForm'){const to=fd.get('to');if(to&&!st.links.some(l=>(l[0]===sel&&l[1]===to)||(l[1]===sel&&l[0]===to))){const xt=fd.get('xt').trim();st.links.push([sel,to,fd.get('q').trim(),xt?{k:fd.get('k'),t:xt,m:+fd.get('m')||30}:null])}all();return}
+ if(f.dataset.act==='addres'){const t=st.topics[+f.closest('.tp').dataset.ti];let s;
+  if(fd.get('si')==='new'){const nm=fd.get('newsub').trim();if(!nm){f.newsub.focus();return}s=S('s'+Date.now(),nm,[]);t.subs.push(s)}else s=t.subs[+fd.get('si')];
+  const title=fd.get('title').trim();if(title)s.res.push(Object.assign(R(title,fd.get('url').trim(),fd.get('type'),+fd.get('min')||15),fd.get('lv')?{lv:fd.get('lv')}:{}));all()}
+});
+$('copy').onclick=async()=>{const txt=JSON.stringify(st);$('io').value=txt;try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copiado.'}catch(e){$('io').select();$('copied').textContent='Selecionado — copie com Ctrl/Cmd+C.'}};
+$('imp').onclick=()=>{try{const d=JSON.parse($('io').value);if(!Array.isArray(d.topics)||!d.topics.every(t=>Array.isArray(t.subs)))throw 0;st=Object.assign({hist:[],time:30,mode:'tema',focus:'',links:[]},d);sel=null;all();$('impmsg').textContent='Importado.'}catch(e){$('impmsg').textContent='Esse código não parece válido.'}};
+$('reset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo: substitui temas e fios (o histórico fica)';return}const d=DEFAULT();st.topics=d.topics;st.links=d.links;st.focus='';sel=null;delete b.dataset.sure;b.textContent='Voltar à teia original';all()};
+all();
+try{if(!localStorage.getItem('roletaEstudos.seenHow')){$('how').open=true;localStorage.setItem('roletaEstudos.seenHow','1')}}catch(e){$('how').open=true}
+}
+</script>
+</body>
+</html>
