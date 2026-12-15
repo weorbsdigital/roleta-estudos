@@ -250,6 +250,7 @@ const DEFAULT0=()=>({topics:[
  T('neuro','Cérebro, consciência e IA',3,[
   S('neuroplast','Neuroplasticidade',[R('Huberman — Essentials: como o foco muda o cérebro','https://www.hubermanlab.com/episode/essentials-how-to-focus-to-change-your-brain','podcast',30),R('Huberman — protocolo de neuroplasticidade (texto)','https://www.hubermanlab.com/neural-network/teach-and-learn-better-with-a-neuroplasticity-super-protocol','artigo',15),R('Understanding the Brain — UChicago (Coursera, modo ouvinte)','https://www.coursera.org/learn/neurobiology','curso',30)]),
   S('consciencia','Consciência',[R('Suzi Travis — neurociência, consciência e IA','https://suzitravis.substack.com','substack',15),R('Cognitive Wonderland — Tommy Blanchard','https://cognitivewonderland.substack.com','substack',15)]),
+  S('neuromkt','Neurociência aplicada ao consumo',[B('Neurociência do consumidor explicada','consumer neuroscience explained',15),Object.assign(R('O problema do neuromarketing — Ming Hsu (Berkeley)','https://faculty.haas.berkeley.edu/mhsu/blog/files/problem_with_neuromarketing.html','artigo',15),{lv:'mergulho'}),C('Por que o neuromarketing é uma “neurofraude” — Popular Science','https://www.popsci.com/science/article/2013-07/why-neuromarketing-neuroscam/','artigo',10)]),
   S('iamente','IA tem mente?',[R("AI's Without Minds — Ellen Burns",'https://ellennoraburns.substack.com','substack',15),B('Crash Course: IA e pessoalidade','Crash Course Philosophy Artificial Intelligence Personhood',10)])]),
  T('filo','Filosofia',2,[
   S('estoicismo','Estoicismo',[R('Meditações, Marco Aurélio — 1 livro','https://www.gutenberg.org/ebooks/2680','livro',20)]),
@@ -311,7 +312,20 @@ const DEFAULT0=()=>({topics:[
   S('minhoca','Buracos de minhoca',[R('PBS Space Time — buracos de minhoca permitem viagens rápidas?','https://www.pbs.org/video/will-wormholes-allow-fast-interstellar-travel-swsxrf','vídeo',15)]),
   S('multi','Muitos mundos e multiverso',[R('Muitos Mundos — Stanford Encyclopedia (1 seção)','https://plato.stanford.edu/entries/qm-manyworlds/','artigo',30),R('Sean Carroll sobre muitos mundos (Lex Fridman)','https://lexfridman.com/sean-carroll-2','podcast',90)]),
   S('tempo','O que é o tempo',[B('A seta do tempo explicada','arrow of time explained physics',20)]),
-  S('quantmist','Física quântica vs. misticismo quântico',[B('Misticismo quântico: o que é física e o que não é','misticismo quântico física explicação crítica',20),B('O experimento da dupla fenda','experimento dupla fenda explicado',15)])])
+  S('quantmist','Física quântica vs. misticismo quântico',[B('Misticismo quântico: o que é física e o que não é','misticismo quântico física explicação crítica',20),B('O experimento da dupla fenda','experimento dupla fenda explicado',15)])]),
+ T('massas','Psicologia de massas e propaganda',3,[
+  S('multidao','Psicologia das multidões',[F('Psicologia das multidões, Le Bon (1895) — 1 capítulo','https://www.gutenberg.org/ebooks/445','livro',30),F('Psicologia das massas e análise do eu, Freud (1921) — 1 capítulo','https://www.gutenberg.org/ebooks/35877','livro',30),C('Stephen Reicher: o mito da multidão irracional','','busca',20,'Stephen Reicher crowd psychology Le Bon myth')]),
+  S('coletivo','Inconsciente coletivo',[B('Inconsciente coletivo de Jung explicado','Jung inconsciente coletivo explicado',15),C('Críticas científicas ao inconsciente coletivo','','busca',15,'collective unconscious scientific criticism')]),
+  S('propaganda','Propaganda e relações públicas',[F('Propaganda, Edward Bernays (1928) — 1 capítulo','https://www.gutenberg.org/ebooks/78634','livro',30),Object.assign(B('The Century of the Self — Adam Curtis (documentário)','The Century of the Self Adam Curtis',60),{lv:'mergulho'}),C('Bernays e a manipulação da opinião: críticas','','busca',20,'Edward Bernays propaganda critique')]),
+  S('opiniao','Opinião pública, política e economia',[F('Opinião pública, Walter Lippmann (1922) — 1 capítulo','https://www.gutenberg.org/ebooks/6456','livro',30),F('O público fantasma, Walter Lippmann (1925)','https://www.gutenberg.org/ebooks/76966','livro',30),C('Chomsky e Herman: o modelo de propaganda (Manufacturing Consent)','','busca',20,'Chomsky Herman propaganda model manufacturing consent explained')])]),
+ T('classe','Consumo e classe social',3,[
+  S('veblen','Consumo conspícuo',[B('Veblen e o consumo conspícuo explicado','Veblen conspicuous consumption explained',15),F('A teoria da classe ociosa, Veblen (1899) — cap. 4','https://www.gutenberg.org/ebooks/833','livro',40)]),
+  S('distincao','Gosto e distinção (Bourdieu)',[B('Bourdieu: gosto, distinção e capital cultural','Bourdieu distinção gosto capital cultural explicado',20),C('Críticas à “Distinção” de Bourdieu','','busca',15,'critique of Bourdieu Distinction')]),
+  S('aspiracao','Consumo aspiracional e luxo',[B('Consumo aspiracional e marcas de luxo','consumo aspiracional classe média marcas de luxo',15)])]),
+ T('mktduro','Marketing de resposta direta',3,[
+  S('hopkins','Publicidade científica e testes',[R('Scientific Advertising (1923) — Wikipedia','https://en.wikipedia.org/wiki/Scientific_Advertising','artigo',10),F('Minha vida na publicidade, Claude Hopkins — 1 capítulo','https://archive.org/stream/mylifeinadverti00unkngoog/mylifeinadverti00unkngoog_djvu.txt','livro',30)]),
+  S('persuasao','Persuasão e vieses',[B('Os princípios da persuasão de Cialdini','Cialdini princípios da persuasão explicado',15),C('Deceptive Patterns — Harry Brignull (padrões enganosos)','https://www.deceptive.design','explorar',20)]),
+  S('copy','Copy de resposta direta',[Object.assign(B('Eugene Schwartz e os níveis de consciência do cliente','Eugene Schwartz levels of awareness direct response copywriting',30),{lv:'mergulho'})])])
 ],
 links:[
  ['neuroplast','nervoso','Se o cérebro muda com repetição, que estado do corpo deixa essa mudança acontecer?',{k:'fazer',t:'Por 7 dias, faça 5 min de respiração 4-6 (inspira em 4, expira em 6) antes de estudar. Anote se o foco muda.',m:5}],
@@ -384,7 +398,21 @@ links:[
  ['minhoca','cosmica','Como a ciência vira imagem cósmica no cinema?',{k:'ver',t:'Assista Interstellar (2014) e depois o episódio do PBS Space Time sobre buracos de minhoca.',m:185}],
  ['multi','simulacao','Muitos mundos ou simulação: qual hipótese é mais estranha?',{k:'fazer',t:'Escreva um parágrafo defendendo cada uma como se fosse verdade.',m:20}],
  ['tempo','estoicismo','Se a física trata o tempo de um jeito tão estranho, por que ele pesa tanto?',{k:'ir',t:'Caminhe 20 min pelo Cementiri del Poblenou pensando no memento mori estoico.',m:60}],
- ['quantmist','consciencia','A consciência colapsa a função de onda?',{k:'ver',t:'Veja um vídeo sobre a dupla fenda e anote o que o experimento NÃO prova.',m:20}]
+ ['quantmist','consciencia','A consciência colapsa a função de onda?',{k:'ver',t:'Veja um vídeo sobre a dupla fenda e anote o que o experimento NÃO prova.',m:20}],
+ ['multidao','coletivo','A multidão de Le Bon e o inconsciente coletivo de Jung falam da mesma coisa?',{k:'ir',t:'Vá a um lugar com muita gente (um jogo, um show, um ato) e anote o momento em que sentiu vontade de fazer o que todos faziam.',m:120}],
+ ['coletivo','arquetipos','Um arquétipo é o inconsciente coletivo em forma de imagem?',{k:'fazer',t:'Escolha 3 propagandas famosas e diga que imagem coletiva cada uma ativa.',m:20}],
+ ['propaganda','consumidor','Bernays inventou a psicologia do consumidor moderna?',{k:'ver',t:'Assista ao 1º episódio de The Century of the Self e anote 3 técnicas que você ainda vê hoje.',m:60}],
+ ['propaganda','opiniao','Lippmann diagnosticou e Bernays aplicou?',{k:'fazer',t:'Pegue uma notícia política da semana e descreva a imagem simplificada do mundo que ela vende.',m:20}],
+ ['opiniao','cyberhoje','Quem fabrica a opinião pública na era dos algoritmos?',{k:'fazer',t:'Leia a mesma notícia em 3 jornais de linhas diferentes e anote o que cada um escolheu mostrar.',m:30}],
+ ['veblen','consumidor','Por que algumas coisas vendem mais quando ficam mais caras?',{k:'ir',t:'Caminhe pelo Passeig de Gràcia e depois por um mercado de bairro. Anote como cada lugar sinaliza status.',m:60}],
+ ['distincao','direcao','O bom gosto é uma marca de classe?',{k:'fazer',t:'Pegue 5 marcas e classifique pela classe social que a estética de cada uma sinaliza. Explique por quê.',m:20}],
+ ['aspiracao','social','O que um feed vende além do produto?',{k:'fazer',t:'Analise 10 posts de uma marca e anote que vida (e que classe) cada um promete.',m:20}],
+ ['hopkins','oferta','Você está testando ou só achando?',{k:'fazer',t:'Escreva 2 títulos diferentes para uma oferta sua e teste os dois com o mesmo público.',m:30}],
+ ['persuasao','dopamina','Onde a persuasão vira manipulação?',{k:'fazer',t:'Durante 1 dia, anote cada gatilho de escassez ou urgência que você vir em sites e apps.',m:5}],
+ ['copy','consumidor','Em que nível de consciência está o seu cliente?',{k:'fazer',t:'Reescreva a página de uma oferta sua para alguém que ainda nem sabe que tem o problema.',m:40}],
+ ['neuromkt','neuroplast','O que a neurociência pode (e não pode) dizer sobre consumo?',{k:'fazer',t:'Pegue uma afirmação de “neuromarketing” num post e procure o estudo original. Ele existe?',m:20}],
+ ['neuromkt','consumidor','Neuromarketing ou psicologia com roupa de neurociência?',{k:'fazer',t:'Liste 3 “descobertas” de neuromarketing e veja se a psicologia comportamental já as explicava.',m:20}],
+ ['veblen','distincao','Veblen e Bourdieu: o luxo mostra dinheiro ou gosto?',{k:'fazer',t:'Escolha um objeto que você quer muito e escreva o que ele diria sobre você a um estranho.',m:15}]
 ]});
 const EXTRA={
  atracao:()=>[C('Pensamento positivo realiza sonhos? — Greater Good (Berkeley)','https://greatergood.berkeley.edu/article/item/can_positive_thinking_really_make_dreams_come_true','artigo',10),C('Por que fantasias positivas atrapalham — BPS Research Digest','https://www.bps.org.uk/research-digest/why-positive-fantasies-make-your-dreams-less-likely-come-true','artigo',10)],
@@ -443,11 +471,21 @@ const TRAILS=[
   {s:'reprog',k:'fazer',t:'Escolha uma crença (“não sou boa em X”) e, por 14 dias, anote uma prova diária do contrário.'},
   {s:'atracao',k:'ler',t:'Fonte original: leia o primeiro capítulo de Wattles (1910).',r:F('A Ciência de Ficar Rico, Wattles','https://www.gutenberg.org/ebooks/59844','livro',20)},
   {s:'atracao',k:'ler',t:'Contraponto: leia a pesquisa de Gabriele Oettingen sobre fantasias positivas.',r:C('Pensamento positivo realiza sonhos? — Greater Good','https://greatergood.berkeley.edu/article/item/can_positive_thinking_really_make_dreams_come_true','artigo',10)},
-  {s:'atracao',k:'escrever',t:'Em 1 página: o que da lei da atração sobrevive ao que você leu e testou?'}]}
+  {s:'atracao',k:'escrever',t:'Em 1 página: o que da lei da atração sobrevive ao que você leu e testou?'}]},
+ {id:'massas',name:'Marketing de verdade',desc:'Multidões, propaganda, classe e persuasão: as fontes antes das trends.',steps:[
+  {s:'multidao',k:'ler',t:'Fonte original: leia a introdução e o primeiro capítulo de Le Bon sobre a mente das multidões.',r:F('Psicologia das multidões, Le Bon (1895)','https://www.gutenberg.org/ebooks/445','livro',30)},
+  {s:'multidao',k:'ler',t:'Leia o capítulo em que Freud discute a descrição de Le Bon e pergunta o que une uma massa.',r:F('Psicologia das massas e análise do eu, Freud (1921)','https://www.gutenberg.org/ebooks/35877','livro',30)},
+  {s:'propaganda',k:'ler',t:'Leia os dois primeiros capítulos de Propaganda, de Bernays.',r:F('Propaganda, Edward Bernays (1928)','https://www.gutenberg.org/ebooks/78634','livro',30)},
+  {s:'opiniao',k:'ler',t:'Leia o primeiro capítulo de Lippmann sobre “o mundo lá fora e as imagens na nossa cabeça”.',r:F('Opinião pública, Walter Lippmann (1922)','https://www.gutenberg.org/ebooks/6456','livro',30)},
+  {s:'veblen',k:'ler',t:'Leia o capítulo 4 de Veblen, sobre o consumo conspícuo.',r:F('A teoria da classe ociosa, Veblen (1899)','https://www.gutenberg.org/ebooks/833','livro',40)},
+  {s:'hopkins',k:'ler',t:'Leia sobre Scientific Advertising e depois um capítulo das memórias de Hopkins: o que ele testava?',r:F('Minha vida na publicidade, Claude Hopkins','https://archive.org/stream/mylifeinadverti00unkngoog/mylifeinadverti00unkngoog_djvu.txt','livro',30)},
+  {s:'neuromkt',k:'ler',t:'Contraponto: leia por que muito do neuromarketing não se sustenta.',r:C('Por que o neuromarketing é uma “neurofraude” — Popular Science','https://www.popsci.com/science/article/2013-07/why-neuromarketing-neuroscam/','artigo',10)},
+  {s:'persuasao',k:'ler',t:'Contraponto: conheça o catálogo de padrões enganosos de design.',r:C('Deceptive Patterns — Harry Brignull','https://www.deceptive.design','explorar',20)},
+  {s:'copy',k:'escrever',t:'Escreva a campanha de uma oferta sua usando 3 ideias desta trilha. Depois marque onde ela passaria do limite ético.'}]}
 ];
 const K2={ler:'Ler',ouvir:'Ouvir',ver:'Ver',fazer:'Fazer',escrever:'Escrever',ir:'Ir'};
 const TODO={substack:'Leia 1 post (o mais recente ou um do “Top”). Anote 1 frase que você usaria num conteúdo seu.',curso:'Faça só 1 lição. Parar no meio é permitido; abrir outra coisa não.',vídeo:'Assista 1 vídeo e pause uma vez para anotar a ideia principal.',livro:'Leia 1 capítulo. Escreva o trecho que ficou com suas palavras.',artigo:'Leia 1 texto (ou 1 seção). Anote uma pergunta que ele te deixou.',podcast:'Ouça no tempo indicado, de preferência caminhando. Anote 1 coisa para testar.',explorar:'Escolha UMA newsletter da lista e assine. Só uma — a roleta cuida do resto.',busca:'Assista ao primeiro resultado que parecer bom. Não abra uma segunda aba.'};
-const PAL=['#e6ff4d','#ff6b8b','#5ee6c9','#ffb547','#b69cff','#6fd3ff','#ff8a5c','#9df27a','#f78fe3','#ffd84d','#7ce0ff','#ffa3a3','#c3f25a','#d7a6ff','#4de0a6','#ffc27a','#ff9ad5','#a6f0ff','#f5e663','#ffb3c7','#8ef0c8','#c9b6ff'];
+const PAL=['#e6ff4d','#ff6b8b','#5ee6c9','#ffb547','#b69cff','#6fd3ff','#ff8a5c','#9df27a','#f78fe3','#ffd84d','#7ce0ff','#ffa3a3','#c3f25a','#d7a6ff','#4de0a6','#ffc27a','#ff9ad5','#a6f0ff','#f5e663','#ffb3c7','#8ef0c8','#c9b6ff','#ffcf70','#9fd8ff','#ff9ec4'];
 const TIMES=[[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[0,'Tanto faz']];
 const MODES=[['tema','Por tema (com estrelas)'],['tudo','Surpresa total'],['exp','Experiência prática']];
 const KIND={ir:'Ir',ouvir:'Ouvir',ver:'Ver',fazer:'Fazer'};
@@ -460,7 +498,7 @@ if(!st||!Array.isArray(st.topics)){
  try{const o=JSON.parse(localStorage.getItem(OLD)||'null');if(o&&Array.isArray(o.hist))st.hist=o.hist.map(h=>Object.assign({sub:''},h))}catch(e){}
 }
 st.links=st.links||[];
-{const DD=DEFAULT();DD.topics.forEach(t=>{if(!st.topics.some(x=>x.id===t.id)&&!(st.removed||[]).includes(t.id))st.topics.push(t)});const have=new Set(st.topics.flatMap(t=>t.subs.map(s=>s.id)));DD.links.forEach(l=>{if(have.has(l[0])&&have.has(l[1])&&!st.links.some(x=>(x[0]===l[0]&&x[1]===l[1])||(x[0]===l[1]&&x[1]===l[0])))st.links.push(l)})}
+{const DD=DEFAULT();DD.topics.forEach(t=>{const ex=st.topics.find(x=>x.id===t.id);if(!ex){if(!(st.removed||[]).includes(t.id))st.topics.push(t)}else t.subs.forEach(sb=>{if(!ex.subs.some(x=>x.id===sb.id))ex.subs.push(sb)})});const have=new Set(st.topics.flatMap(t=>t.subs.map(s=>s.id)));DD.links.forEach(l=>{if(have.has(l[0])&&have.has(l[1])&&!st.links.some(x=>(x[0]===l[0]&&x[1]===l[1])||(x[0]===l[1]&&x[1]===l[0])))st.links.push(l)})}
 st.notes=st.notes||[];st.trails=st.trails||{};
 {const DD=DEFAULT(),rm=new Set(st.removedRes||[]),M={};st.topics.forEach(t=>t.subs.forEach(s=>M[s.id]=s));DD.topics.forEach(t=>t.subs.forEach(s=>{const m=M[s.id];if(!m)return;s.res.forEach(r=>{const ex=m.res.find(x=>x.title===r.title);if(ex){if(r.lv&&!ex.lv)ex.lv=r.lv}else if(!rm.has(r.title))m.res.push(r)})}))}
 {const D=DEFAULT().links;st.links.forEach(l=>{if(!l[3]){const d=D.find(x=>(x[0]===l[0]&&x[1]===l[1])||(x[0]===l[1]&&x[1]===l[0]));if(d)l[3]=d[3]}})}
@@ -498,7 +536,7 @@ let rot=0;
 function wheel(){
  const A=active(),s=$('wheel');
  if(!A.length){s.innerHTML='<circle r="200" fill="#ffffff22"/><text text-anchor="middle" fill="#fff" font-size="16">Ligue um tema</text>';return}
- const n=A.length,a=2*Math.PI/n,fs=n>19?8.5:n>14?9.5:n>11?10.5:12.5;
+ const n=A.length,a=2*Math.PI/n,fs=n>22?8:n>19?8.5:n>14?9.5:n>11?10.5:12.5;
  s.innerHTML='<circle r="206" fill="#fff"/>'+A.map((t,i)=>{
   const a0=i*a-Math.PI/2,a1=a0+a,deg=(a0+a/2)*180/Math.PI;
   const name=t.name.length>17?t.name.slice(0,16)+'…':t.name;
