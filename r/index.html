@@ -578,11 +578,11 @@ document.title=window.tr(document.querySelector('.hero h1').textContent);
 </script>
 <script>
 {
-/* ===== Supabase: troque a chave abaixo pela chave "anon public" do seu projeto ===== */
+/* ===== Supabase: chave publishable (pública) do projeto ===== */
 const SUPA_URL='https://zhhlwikgyakdyqnbfjrs.supabase.co';
-const SUPA_KEY='COLE_AQUI_A_CHAVE_ANON';
+const SUPA_KEY='sb_publishable_ZTnw0B_KfVT2fFM7PksWRQ_KwEa3ecU';
 /* ==================================================================================== */
-const rpc=(fn,body)=>fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+const rpc=(fn,body)=>fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json',apikey:SUPA_KEY},SUPA_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SUPA_KEY}),body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
 window.pushRemote=(code,st)=>{const el=document.getElementById('sync');rpc('save_progresso',{p_codigo:code,p_progresso:st}).then(ok=>{if(el)el.textContent=ok?'Salvo na nuvem':'Não salvou: código não encontrado'}).catch(()=>{if(el)el.textContent='Sem conexão: salvo só neste aparelho por enquanto'})};
 const gate=document.getElementById('gate'),msg=document.getElementById('gmsg'),inp=document.getElementById('gcode');
 function lock(text){document.body.classList.add('locked');msg.textContent=text||'';inp.focus()}
