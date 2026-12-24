@@ -1,1 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roleta de estudos</title>
+<meta name="claude:search" content="Versão com código de acesso de uma roleta de estudos pessoal com trilhas de leitura profunda, caderno de campo e uma teia de temas: gire a roda para sortear um tema e receber uma missão curta com um link gratuito e o tempo estimado, depois siga os fios que ligam um subtema a outro, cada fio com uma pergunta-ponte. A teia aparece como uma constelação noturna clicável. Dá para adicionar temas, subtemas, links e conexões e ver o histórico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhona e decidida — a roleta escolhe, a teia mostra para onde a curiosidade leva
+   IDEA: roda da fortuna de feira + mapa de constelações impresso num zine
+   PICTURE: a roda girando no topo; mais abaixo, a teia como céu noturno de temas e fios
+   COLOUR and TYPE: ultramar #2433c9, céu #0b0e2a, amarelo-ácido #e6ff4d; Unbounded + Inter
+   LAYOUT: roda + missão; teia larga com painel do subtema; abas de temas, histórico e dados */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fb,#0b0e2a);--ink:light-dark(#10133a,#eef0ff);--soft:light-dark(#5a5f8a,#a9aedb);--card:light-dark(#fff,#151a45);--line:light-dark(#dfe2f2,#262c66);--blue:#2433c9;--acid:#e6ff4d;--sky:#0b0e2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:2px solid currentColor;background:transparent;padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.node:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
+input,select,textarea{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;width:100%}
+.small{font-size:13px;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<style>
+#gate{display:none;min-height:100vh;place-items:center;background:var(--blue);color:#fff;padding:24px}
+body.locked #gate{display:grid}body.locked>*:not(#gate):not(script):not(style){display:none!important}
+#gate form{width:min(420px,100%);display:grid;gap:12px}
+#gate h1{font-size:clamp(30px,6vw,44px)}#gate p{color:#d9ddff;margin:0}
+#gate input{background:#fff;color:#10133a;border:0;font-size:18px;min-height:52px}
+#gate button{background:var(--acid);color:#10133a;border-color:var(--acid);min-height:52px;font:700 17px Unbounded,sans-serif}
+.acct{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px;color:#d9ddff;font-size:14px}
+.acct button{min-height:36px;font-size:14px;color:#fff;border-color:rgba(255,255,255,.55);border-width:1.5px}
+</style>
+<section id="gate">
+ <form id="gform">
+  <h1>Roleta de estudos</h1>
+  <p>Digite o seu código de acesso para abrir o seu programa.</p>
+  <input id="gcode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex.: nome-k7f3x9q2" aria-label="Código de acesso">
+  <button>Entrar</button>
+  <p id="gmsg" aria-live="polite"></p>
+ </form>
+</section>
 
+<style>
+.hero{background:var(--blue);color:#fff}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero .lede{max-width:62ch;color:#d9ddff;margin:10px 0 0}
+.how{margin-top:18px;max-width:760px;background:rgba(255,255,255,.08);border-radius:16px;padding:4px 18px}.how summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.how ol{margin:4px 0 8px;padding-left:22px}.how li{margin:6px 0}.how p{color:#d9ddff;margin:0 0 12px}.how a{color:var(--acid)}
+.stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:28px}
+.wheelbox{position:relative;aspect-ratio:1;max-width:540px;width:100%;margin:0 auto}
+#wheel{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.8,.18,1);filter:drop-shadow(0 18px 30px rgba(0,0,20,.35))}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid var(--acid);filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));z-index:2}
+.hub{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:21%;aspect-ratio:1;border-radius:50%;background:var(--acid);color:#10133a;border:6px solid #fff;font:700 clamp(12px,1.8vw,17px) Unbounded,sans-serif;min-height:0;padding:0}
+.ctrl label{display:block;font-weight:600;margin:0 0 8px;color:#fff}
+.ctrl .mission label{color:var(--soft);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{border-color:rgba(255,255,255,.55);color:#fff}
+.chip[aria-pressed=true]{background:var(--acid);color:#10133a;border-color:var(--acid)}
+.go{background:var(--acid);color:#10133a;border-color:var(--acid);font:700 18px Unbounded,sans-serif;min-height:56px;padding:0 30px}
+.mission{margin-top:20px;background:var(--card);color:var(--ink);border-radius:20px;padding:22px;box-shadow:0 14px 40px rgba(0,0,30,.25)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:#10133a}
+.mission h3{font-size:21px;margin:10px 0 4px}
+.meta{color:var(--soft);font-size:15px}
+.todo{margin:14px 0;padding:12px 14px;border-radius:12px;background:light-dark(#eef0ff,#1d2358)}
+.open{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600}
+.threads{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.thread{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px;font-weight:500;min-height:44px}
+.thread b{display:block;font-size:14px}.thread i{font-style:normal;color:var(--soft);font-size:14px}
+.empty{color:var(--soft)}
+.xp{display:block;margin-top:6px;font-size:14px;font-weight:400;color:inherit}.xk{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--acid);color:#10133a;margin-right:6px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.wheelbox{max-width:400px}}
+</style>
+<header class="hero band">
+ <div class="wrap">
+  <h1>Roleta de estudos</h1>
+  <div class="acct"><span id="sync">Seu progresso fica salvo na nuvem.</span><button type="button" id="logout">Trocar código</button></div>
+  <p class="lede">Diga quanto tempo você tem, gire e faça só o que sair: ler, ouvir, ir a algum lugar ou fazer algo. No fim, siga um fio da teia para o próximo assunto, se ainda quiser.</p>
+  <details class="how" id="how">
+   <summary>Como usar (1 minuto)</summary>
+   <ol>
+    <li><b>Diga quanto tempo você tem.</b> A roleta só sorteia o que cabe nesse tempo.</li>
+    <li><b>Escolha o modo.</b> “Por tema” respeita as estrelas, “Surpresa total” sorteia qualquer link e “Experiência prática” sorteia algo para ir, ouvir, ver ou fazer.</li>
+    <li><b>Gire e faça só a missão.</b> Se não bater hoje, toque em “Não hoje, outra”, sem culpa.</li>
+    <li><b>Termine anotando 1 ideia</b> e toque em “Concluí”. Isso vai para o histórico.</li>
+    <li><b>Se ainda tiver energia, siga um fio.</b> Se não tiver, pare: um giro por dia já é o hábito.</li>
+   </ol>
+   <p>Sem vontade de sortear? Vá até <a href="#teia">a teia</a>, toque num ponto e escolha “Estudar isso agora”. Uma vez por semana, ajuste as estrelas em “Meus temas” conforme o que está mais útil.</p>
+   <p id="howest">Vai criar conteúdo? Vá ao <a href="#estudio">Estúdio</a> e sorteie uma pauta pronta.</p>
+   <p>Quer ir fundo? Escolha uma <a href="#trilhas">trilha</a>. Cada passo traz porta de entrada, fonte original e contraponto, e o caderno de campo guarda o que você pensou, com as suas palavras.</p>
+  </details>
+  <div class="stage">
+   <div class="wheelbox">
+    <div class="pointer" aria-hidden="true"></div>
+    <svg id="wheel" viewBox="-210 -210 420 420" role="img" aria-label="Roda com os seus temas"></svg>
+    <button class="hub" id="hub" aria-label="Girar">GIRAR</button>
+   </div>
+   <div class="ctrl">
+    <label id="tlab">Quanto tempo você tem agora?</label>
+    <div class="chips" id="times" role="group" aria-labelledby="tlab"></div>
+    <label id="mlab">O que girar?</label>
+    <div class="chips" id="modes" role="group" aria-labelledby="mlab"></div>
+    <button class="go" id="go">Girar a roleta</button>
+    <div id="mission" class="mission" aria-live="polite"><p class="empty">Gire para receber sua missão. Temas com mais estrelas de utilidade aparecem mais vezes.</p></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.night{background:var(--sky);color:#eef0ff}
+.night h2{font-size:clamp(26px,3.4vw,38px)}
+.night .lede{color:#a9aedb;max-width:64ch;margin:8px 0 0}
+.web{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.fig{position:relative;aspect-ratio:1;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{cursor:pointer}
+.panel{background:#151a45;border:1px solid #262c66;border-radius:20px;padding:20px;position:sticky;top:16px}
+.panel h3{font-size:20px;margin:8px 0 6px}
+.panel a{color:#eef0ff}
+.panel ul{list-style:none;margin:8px 0 0;padding:0}
+.panel li{padding:7px 0;border-top:1px solid #262c66;font-size:15px}
+.panel .thread{border-color:#262c66;color:#eef0ff}
+.panel input,.panel select{background:#0b0e2a;border-color:#262c66;color:#eef0ff}
+.panel .small,.night .small{color:#a9aedb}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.lg{border:1.5px solid #262c66;color:#eef0ff;font-weight:500;font-size:14px;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:8px}.lg[aria-pressed=true]{border-color:#e6ff4d;color:#e6ff4d}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.filter select{max-width:320px;background:#151a45;border-color:#262c66;color:#eef0ff}
+@media(max-width:900px){.web{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+</style>
+<style>
+.lv{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;color:#10133a;white-space:nowrap}
+.lv-entrada{background:#dfe6ff}.lv-mergulho{background:#5ee6c9}.lv-fonte{background:#ffd84d}.lv-contra{background:#ff9a9a}
+.lvh{margin:14px 0 0;font-size:12px;font-weight:700;color:#a9aedb}
+details.cad{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:2px 14px 12px}
+.cad summary{font-weight:600;min-height:42px;display:flex;align-items:center;cursor:pointer}
+.cad label,.ctrl .mission .cad label{display:block;font-size:14px;color:var(--soft);margin-top:10px;font-weight:500}
+.cad input,.cad textarea,.cad select{margin-top:4px}
+.studio{background:var(--acid);color:#10133a}
+.studio h2{font-size:clamp(26px,3.4vw,38px)}
+.studio .lede2{max-width:66ch;margin:8px 0 18px;color:#2b2f55}
+.studio .chip{border-color:#10133a;color:#10133a}.studio .chip[aria-pressed=true]{background:#10133a;color:var(--acid);border-color:#10133a}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.pcard{background:#fff;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(16,19,58,.15)}
+.pcard h3{font-size:20px;margin:10px 0 8px}.pcard .hook{font-size:17px;font-weight:600;border-left:4px solid var(--blue);padding:4px 0 4px 12px;margin:14px 0}
+.scount{font:700 clamp(36px,6vw,56px)/1 Unbounded,sans-serif}
+.srules{margin:10px 0 0;padding-left:20px}.srules li{margin:6px 0}
+@media(max-width:760px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.trl h2{font-size:clamp(26px,3.4vw,38px)}.trl .lede2{color:var(--soft);max-width:64ch;margin:8px 0 18px}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.tcard{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:16px;min-height:0;display:flex;flex-direction:column;gap:8px;font-weight:400}
+.tcard b{font-family:Unbounded,Inter,sans-serif;font-size:15px;line-height:1.2}.tcard i{font-style:normal;color:var(--soft);font-size:14px}
+.tcard[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar span{display:block;height:100%;background:var(--blue)}
+.tdet{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
+.tdet h3{font-size:22px}.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:st}
+.step{position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line);counter-increment:st}
+.step::before{content:counter(st);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--line)}
+.step.done::before{content:"✓";background:var(--blue);color:#fff}.step.cur::before{background:var(--acid);color:#10133a}
+.step.done{color:var(--soft)}.step .k{font-weight:700}.step.cur{padding-bottom:20px}
+</style>
+<section class="band studio" id="estudio">
+ <div class="wrap">
+  <h2>Estúdio de conteúdo 2027</h2>
+  <p class="lede2">Para quando a dúvida é “o que eu posto hoje?”. Sorteie uma pauta pronta, escreva com a sua voz e publique. O estudo de IA e marketing fica no tema “Estúdio de conteúdo” e nas trilhas “Do zero ao 1º post” e “Janeiro 2027”.</p>
+  <div class="sgrid">
+   <div>
+    <p class="small" style="margin:0 0 8px;color:#2b2f55;font-weight:600">Para qual marca?</p>
+    <div class="chips" id="sbrands"></div>
+    <button class="go" id="spin2" style="background:#10133a;color:var(--acid);border-color:#10133a">Sortear uma pauta</button>
+    <div class="pcard" id="pauta" style="margin-top:18px"><p class="empty" style="margin:0">Sorteie para receber o assunto, o formato e um gancho pronto em espanhol.</p></div>
+   </div>
+   <div class="pcard">
+    <span class="small">Posts publicados</span>
+    <div class="scount" id="scount">0</div>
+    <p class="small" id="sweek" style="margin:6px 0 0"></p>
+    <ul class="srules">
+     <li><b>1 marca por vez.</b> Janeiro: MollyDolly + o seu LinkedIn pessoal.</li>
+     <li><b>3 posts por semana.</b> Feito é melhor que perfeito.</li>
+     <li><b>Escreva você, revise com IA.</b> Nunca o contrário.</li>
+     <li><b>Todo estudo vira pauta.</b> Concluiu uma missão? Sorteie “Do meu caderno”.</li>
+    </ul>
+    <div id="slist"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band trl" id="trilhas">
+ <div class="wrap">
+  <h2>Trilhas</h2>
+  <p class="lede2">Percursos de 7 ou 8 passos que atravessam a teia, cada um num formato e com fonte original e contraponto. O próximo passo já está escolhido: é só seguir, no seu ritmo.</p>
+  <div class="tcards" id="tcards"></div>
+  <div id="tdetail"></div>
+ </div>
+</section>
+
+<section class="night band" id="teia">
+ <div class="wrap">
+  <h2>A teia</h2>
+  <p class="lede">Os pontos grandes são temas (nomes na legenda), os pequenos são subtemas, e cada fio liga dois subtemas com uma pergunta-ponte e uma experiência prática. Pontos com anel branco são os que você já estudou. Toque num ponto para ver os links por nível de profundidade e os fios, estudar agora ou criar uma conexão sua.</p>
+  <div class="filter"><label class="small" for="focus" style="align-self:center">Destacar tema</label><select id="focus"></select></div>
+  <div class="web">
+   <div><div class="fig"><svg id="map" role="img" aria-label="Constelação de temas e subtemas ligados por fios"></svg></div><div class="legend" id="legend" aria-label="Temas"></div></div>
+   <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+ </div>
+</section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.tp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tp.off{opacity:.55}
+.tphead{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.tp h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.stars{display:flex;gap:2px}
+.stars button{border:0;min-height:44px;min-width:36px;padding:0;font-size:20px;color:var(--line)}
+.stars button.on{color:#f2b705}
+.sub{margin-top:12px}.sub h4{margin:0;font-size:14px;font-weight:600;color:var(--soft)}
+.res{list-style:none;margin:4px 0 0;padding:0}
+.res li{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.res a{color:inherit;flex:1;text-decoration-color:var(--line);text-underline-offset:3px}
+.mins{color:var(--soft);white-space:nowrap;font-size:13px}
+.x{border:0;min-height:36px;min-width:36px;padding:0;color:var(--soft);font-size:18px}
+details.add{margin-top:10px}
+details.add summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:light-dark(var(--blue),#9aa4ff)}
+.form{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.form .full{grid-column:1/-1}
+.switch{border-width:1.5px;font-size:14px;min-height:36px;padding:0 12px}
+</style>
+<main class="band">
+ <div class="wrap">
+  <div class="tabs" role="tablist">
+   <button role="tab" id="t-temas" aria-selected="true">Meus temas</button>
+   <button role="tab" id="t-hist" aria-selected="false">Histórico</button>
+   <button role="tab" id="t-cad" aria-selected="false">Caderno</button>
+   <button role="tab" id="t-dados" aria-selected="false">Guardar e levar</button>
+  </div>
+  <section id="p-temas">
+   <p class="small">Estrelas = utilidade agora (1 curiosidade, 2 útil, 3 prioridade). Desligue um tema para tirá-lo da roda sem apagar. Links conferidos em dezembro de 2026; os marcados “busca” abrem uma pesquisa no YouTube.</p>
+   <div class="topics" id="topics"></div>
+   <details class="add tp" style="margin-top:16px">
+    <summary>+ Novo tema</summary>
+    <form id="newTopic" class="form">
+     <input class="full" name="name" placeholder="Nome do tema (ex.: Mitologia)" required>
+     <input class="full" name="sub" placeholder="Primeiro subtema (ex.: Mitos gregos)" required>
+     <select class="full" name="util"><option value="1">★ curiosidade</option><option value="2" selected>★★ útil</option><option value="3">★★★ prioridade</option></select>
+     <button class="full">Adicionar tema</button>
+    </form>
+   </details>
+  </section>
+  <section id="p-hist" hidden><div id="hist"></div></section>
+  <section id="p-cad" hidden>
+   <p class="small">Tudo o que você anotou ao concluir missões, experiências e passos de trilha. Exporte em Markdown para o Obsidian, o Notion ou um arquivo seu.</p>
+   <div class="row"><select id="cadf" aria-label="Filtrar por tema" style="max-width:320px"></select><button id="cadcopy">Copiar como Markdown</button><button id="caddl">Baixar .md</button><span id="cadmsg" class="small" aria-live="polite"></span></div>
+   <div id="cadlist"></div>
+  </section>
+  <section id="p-dados" hidden>
+   <p>Seus temas, fios e histórico ficam salvos neste navegador. Para levar para outro aparelho (ou para uma versão no seu GitHub), copie o código abaixo e cole lá em “Importar”.</p>
+   <div class="row"><button id="copy">Copiar meus dados</button><span id="copied" class="small" aria-live="polite"></span></div>
+   <textarea id="io" rows="6" style="margin-top:12px" placeholder="Cole aqui os dados para importar"></textarea>
+   <div class="row"><button id="imp">Importar</button><button id="reset">Voltar à teia original</button><span id="impmsg" class="small" aria-live="polite"></span></div>
+  </section>
+ </div>
+</main>
+
+<script>
+/* ===== Idioma da interface: a config de cada pessoa define "lang" ("pt", "es"; "en" em breve) ===== */
+{
+const DICT={es:{"Roleta de estudos": "Ruleta de estudios", "Digite o seu código de acesso para abrir o seu programa.": "Escribe tu código de acceso para abrir tu programa.", "ex.: nome-k7f3x9q2": "ej.: nombre-k7f3x9q2", "Código de acesso": "Código de acceso", "Entrar": "Entrar", "Seu progresso fica salvo na nuvem.": "Tu progreso se guarda en la nube.", "Trocar código": "Cambiar código", "Diga quanto tempo você tem, gire e faça só o que sair: ler, ouvir, ir a algum lugar ou fazer algo. No fim, siga um fio da teia para o próximo assunto, se ainda quiser.": "Di cuánto tiempo tienes, gira y haz solo lo que salga: leer, escuchar, ir a algún sitio o hacer algo. Al final, si todavía te apetece, sigue un hilo de la red hacia el siguiente tema.", "Como usar (1 minuto)": "Cómo usarla (1 minuto)", "Diga quanto tempo você tem.": "Di cuánto tiempo tienes.", "A roleta só sorteia o que cabe nesse tempo.": "La ruleta solo sortea lo que cabe en ese tiempo.", "Escolha o modo.": "Elige el modo.", "“Por tema” respeita as estrelas, “Surpresa total” sorteia qualquer link e “Experiência prática” sorteia algo para ir, ouvir, ver ou fazer.": "«Por tema» respeta las estrellas, «Sorpresa total» sortea cualquier enlace y «Experiencia práctica» sortea algo para ir, escuchar, ver o hacer.", "Gire e faça só a missão.": "Gira y haz solo la misión.", "Se não bater hoje, toque em “Não hoje, outra”, sem culpa.": "Si hoy no te encaja, toca «Hoy no, otra», sin culpa.", "Termine anotando 1 ideia": "Termina anotando 1 idea", "e toque em “Concluí”. Isso vai para o histórico.": "y toca «Hecho». Eso va al historial.", "Se ainda tiver energia, siga um fio.": "Si todavía tienes energía, sigue un hilo.", "Se não tiver, pare: um giro por dia já é o hábito.": "Si no, para: un giro al día ya es el hábito.", "Sem vontade de sortear? Vá até": "¿No te apetece sortear? Ve a", "a teia": "la red", ", toque num ponto e escolha “Estudar isso agora”. Uma vez por semana, ajuste as estrelas em “Meus temas” conforme o que está mais útil.": ", toca un punto y elige «Estudiar esto ahora». Una vez por semana, ajusta las estrellas en «Mis temas» según lo que te sea más útil.", "Quer ir fundo? Escolha uma": "¿Quieres ir a fondo? Elige una", "trilha": "ruta", ". Cada passo traz porta de entrada, fonte original e contraponto, e o caderno de campo guarda o que você pensou, com as suas palavras.": ". Cada paso trae puerta de entrada, fuente original y contrapunto, y el cuaderno de campo guarda lo que pensaste, con tus palabras.", "Roda com os seus temas": "Rueda con tus temas", "Girar": "Girar", "GIRAR": "GIRAR", "Quanto tempo você tem agora?": "¿Cuánto tiempo tienes ahora?", "O que girar?": "¿Qué girar?", "Girar a roleta": "Girar la ruleta", "Gire para receber sua missão. Temas com mais estrelas de utilidade aparecem mais vezes.": "Gira para recibir tu misión. Los temas con más estrellas de utilidad salen más veces.", "Trilhas": "Rutas", "Percursos de 7 ou 8 passos que atravessam a teia, cada um num formato e com fonte original e contraponto. O próximo passo já está escolhido: é só seguir, no seu ritmo.": "Recorridos de varios pasos que atraviesan la red, cada uno en un formato y con fuente original y contrapunto. El siguiente paso ya está elegido: solo tienes que seguir, a tu ritmo.", "A teia": "La red", "Os pontos grandes são temas (nomes na legenda), os pequenos são subtemas, e cada fio liga dois subtemas com uma pergunta-ponte e uma experiência prática. Pontos com anel branco são os que você já estudou. Toque num ponto para ver os links por nível de profundidade e os fios, estudar agora ou criar uma conexão sua.": "Los puntos grandes son temas (nombres en la leyenda), los pequeños son subtemas, y cada hilo une dos subtemas con una pregunta puente y una experiencia práctica. Los puntos con anillo blanco son los que ya estudiaste. Toca un punto para ver los enlaces por nivel de profundidad y los hilos, estudiar ahora o crear una conexión tuya.", "Destacar tema": "Destacar tema", "Constelação de temas e subtemas ligados por fios": "Constelación de temas y subtemas unidos por hilos", "Temas": "Temas", "Meus temas": "Mis temas", "Histórico": "Historial", "Caderno": "Cuaderno", "Guardar e levar": "Guardar y llevar", "Estrelas = utilidade agora (1 curiosidade, 2 útil, 3 prioridade). Desligue um tema para tirá-lo da roda sem apagar. Links conferidos em dezembro de 2026; os marcados “busca” abrem uma pesquisa no YouTube.": "Estrellas = utilidad ahora (1 curiosidad, 2 útil, 3 prioridad). Desactiva un tema para sacarlo de la rueda sin borrarlo. Enlaces revisados en diciembre de 2026; los marcados «búsqueda» abren una búsqueda en YouTube.", "+ Novo tema": "+ Nuevo tema", "Nome do tema (ex.: Mitologia)": "Nombre del tema (ej.: Mitología)", "Primeiro subtema (ex.: Mitos gregos)": "Primer subtema (ej.: Mitos griegos)", "★ curiosidade": "★ curiosidad", "★★ útil": "★★ útil", "★★★ prioridade": "★★★ prioridad", "Adicionar tema": "Añadir tema", "Tudo o que você anotou ao concluir missões, experiências e passos de trilha. Exporte em Markdown para o Obsidian, o Notion ou um arquivo seu.": "Todo lo que anotaste al completar misiones, experiencias y pasos de ruta. Expórtalo en Markdown para Obsidian, Notion o un archivo tuyo.", "Filtrar por tema": "Filtrar por tema", "Copiar como Markdown": "Copiar como Markdown", "Baixar .md": "Descargar .md", "Seus temas, fios e histórico ficam salvos neste navegador. Para levar para outro aparelho (ou para uma versão no seu GitHub), copie o código abaixo e cole lá em “Importar”.": "Tus temas, hilos e historial se guardan en la nube con tu código. Si quieres una copia, copia el código de abajo y pégalo en «Importar» en otra ruleta.", "Copiar meus dados": "Copiar mis datos", "Cole aqui os dados para importar": "Pega aquí los datos para importar", "Importar": "Importar", "Voltar à teia original": "Volver a la red original", "Ler": "Leer", "Ouvir": "Escuchar", "Ver": "Ver", "Fazer": "Hacer", "Escrever": "Escribir", "Ir": "Ir", "Leia 1 post (o mais recente ou um do “Top”). Anote 1 frase que você usaria num conteúdo seu.": "Lee 1 post (el más reciente o uno del «Top»). Anota 1 frase que usarías en algo tuyo.", "Faça só 1 lição. Parar no meio é permitido; abrir outra coisa não.": "Haz solo 1 lección. Parar a mitad está permitido; abrir otra cosa, no.", "Assista 1 vídeo e pause uma vez para anotar a ideia principal.": "Mira 1 vídeo y páusalo una vez para anotar la idea principal.", "Leia 1 capítulo. Escreva o trecho que ficou com suas palavras.": "Lee 1 capítulo. Escribe con tus palabras lo que se te quedó.", "Leia 1 texto (ou 1 seção). Anote uma pergunta que ele te deixou.": "Lee 1 texto (o 1 sección). Anota una pregunta que te dejó.", "Ouça no tempo indicado, de preferência caminhando. Anote 1 coisa para testar.": "Escucha el tiempo indicado, mejor caminando. Anota 1 cosa para probar.", "Escolha UMA newsletter da lista e assine. Só uma — a roleta cuida do resto.": "Explora la página y elige UNA sola cosa para leer. Solo una: la ruleta se ocupa del resto.", "Assista ao primeiro resultado que parecer bom. Não abra uma segunda aba.": "Mira el primer resultado que parezca bueno. No abras una segunda pestaña.", "Dedique só o tempo indicado e anote 1 ideia.": "Dedica solo el tiempo indicado y anota 1 idea.", "Tanto faz": "Me da igual", "Por tema (com estrelas)": "Por tema (con estrellas)", "Surpresa total": "Sorpresa total", "Experiência prática": "Experiencia práctica", "Porta de entrada": "Puerta de entrada", "Mergulho": "Inmersión", "Fonte original": "Fuente original", "Contraponto": "Contrapunto", "Caderno de campo": "Cuaderno de campo", "Caderno de campo (abra para anotar)": "Cuaderno de campo (ábrelo para anotar)", "Pergunta que eu levei": "La pregunta que me llevé", "O que eu queria descobrir?": "¿Qué quería descubrir?", "A ideia, com as minhas palavras": "La idea, con mis palabras", "Sem copiar: como você explicaria a alguém?": "Sin copiar: ¿cómo se lo explicarías a alguien?", "Isso conversa com…": "Esto conecta con…", "Nenhum subtema": "Ningún subtema", "Do que eu discordo ou duvido": "En qué no estoy de acuerdo o qué dudo", "Conexão do meu caderno": "Conexión de mi cuaderno", "Ligue um tema": "Activa un tema", "Nenhum tema ligado. Ligue pelo menos um em “Meus temas”.": "Ningún tema activado. Activa al menos uno en «Mis temas».", "Girando…": "Girando…", "Leve esta pergunta:": "Llévate esta pregunta:", "O que eu senti ou percebi?": "¿Qué sentí o noté?", "Fiz ✓": "Hecho ✓", "Não hoje, outra": "Hoy no, otra", "Esse subtema ainda não tem links. Adicione um em “Meus temas”.": "Este subtema todavía no tiene enlaces. Añade uno en «Mis temas».", "Missão:": "Misión:", "Abrir o link ↗": "Abrir el enlace ↗", "Concluí ✓": "Hecho ✓", "Na prática:": "En la práctica:", "Se ainda tiver energia, siga um fio:": "Si todavía tienes energía, sigue un hilo:", "Tema": "Tema", "Escolha um subtema para ver links e fios:": "Elige un subtema para ver enlaces e hilos:", "Nenhum ponto escolhido.": "Ningún punto elegido.", "Por onde começar?": "¿Por dónde empezar?", "Toque num ponto da teia, num tema da legenda ou sorteie um subtema para explorar os fios dele.": "Toca un punto de la red, un tema de la leyenda o sortea un subtema para explorar sus hilos.", "Sortear um subtema": "Sortear un subtema", "Ainda vazio. Adicione em “Meus temas”.": "Todavía vacío. Añade en «Mis temas».", "Estudar isso agora": "Estudiar esto ahora", "Fechar": "Cerrar", "Nenhum fio ainda.": "Todavía no hay hilos.", "+ Conectar com outro subtema": "+ Conectar con otro subtema", "Subtema": "Subtema", "Pergunta-ponte (opcional)": "Pregunta puente (opcional)", "Tipo de experiência": "Tipo de experiencia", "Minutos": "Minutos", "Experiência prática (opcional): um lugar, algo para ouvir, ver ou fazer": "Experiencia práctica (opcional): un lugar, algo para escuchar, ver o hacer", "Criar fio": "Crear hilo", "Todos os temas": "Todos los temas", "Na roda": "En la rueda", "Fora da roda": "Fuera de la rueda", "Utilidade": "Utilidad", "curiosidade": "curiosidad", "útil": "útil", "prioridade": "prioridad", "Sem links ainda.": "Todavía sin enlaces.", "+ Link ou subtema": "+ Enlace o subtema", "+ Novo subtema…": "+ Nuevo subtema…", "Nome do novo subtema (se escolheu “Novo”)": "Nombre del nuevo subtema (si elegiste «Nuevo»)", "Título do link (opcional se só criar subtema)": "Título del enlace (opcional si solo creas el subtema)", "https://… (vazio = busca no YouTube pelo título)": "https://… (vacío = búsqueda en YouTube por el título)", "Nível": "Nivel", "Nível automático": "Nivel automático", "Salvar": "Guardar", "Apagar tema": "Borrar tema", "Toque de novo para apagar": "Toca otra vez para borrar", "Nada concluído ainda. A primeira missão é a mais difícil — gire lá em cima.": "Nada completado todavía. La primera misión es la más difícil: gira ahí arriba.", "Concluída": "Completada", "Concluí este passo ✓": "He hecho este paso ✓", "Escreva aqui (ou no papel e cole depois)": "Escribe aquí (o en papel y pégalo después)", "Trilha concluída.": "Ruta completada.", "Releia o seu caderno desta trilha antes de começar outra.": "Relee tu cuaderno de esta ruta antes de empezar otra.", "Recomeçar a trilha": "Reiniciar la ruta", "Toque de novo para recomeçar (o caderno fica)": "Toca otra vez para reiniciar (el cuaderno se queda)", "Todo o caderno": "Todo el cuaderno", "Pergunta:": "Pregunta:", "Ideia:": "Idea:", "Conecta com:": "Conecta con:", "Discordo/duvido:": "No estoy de acuerdo / dudo:", "O caderno ainda está vazio. Ele se enche quando você conclui uma missão, uma experiência ou um passo de trilha.": "El cuaderno todavía está vacío. Se llena cuando completas una misión, una experiencia o un paso de ruta.", "Copiado.": "Copiado.", "Não deu para copiar aqui. Use “Baixar .md”.": "No se pudo copiar aquí. Usa «Descargar .md».", "Se o download não começar, use “Copiar como Markdown”.": "Si la descarga no empieza, usa «Copiar como Markdown».", "Use “Copiar como Markdown”.": "Usa «Copiar como Markdown».", "Vivido e anotado no histórico.": "Vivido y anotado en el historial.", "Experiências práticas": "Experiencias prácticas", "Selecionado — copie com Ctrl/Cmd+C.": "Seleccionado: cópialo con Ctrl/Cmd+C.", "Importado.": "Importado.", "Esse código não parece válido.": "Ese código no parece válido.", "Toque de novo: substitui temas e fios (o histórico fica)": "Toca otra vez: reemplaza temas e hilos (el historial se queda)", "Salvo na nuvem": "Guardado en la nube", "Não salvou: código não encontrado": "No se guardó: código no encontrado", "Sem conexão: salvo só neste aparelho por enquanto": "Sin conexión: guardado solo en este dispositivo por ahora", "Abrindo…": "Abriendo…", "Código não encontrado. Confira e tente de novo.": "Código no encontrado. Revísalo e inténtalo de nuevo.", "Falta configurar a chave do Supabase nesta página.": "Falta configurar la clave de Supabase en esta página.", "Não consegui conectar. Verifique a internet e tente de novo.": "No pude conectar. Revisa internet e inténtalo de nuevo.", "substack": "substack", "curso": "curso", "vídeo": "vídeo", "livro": "libro", "artigo": "artículo", "podcast": "pódcast", "explorar": "explorar", "busca": "búsqueda", "# Caderno de campo": "# Cuaderno de campo", "**Fonte:**": "**Fuente:**", "**Pergunta:**": "**Pregunta:**", "**Ideia (com minhas palavras):**": "**Idea (con mis palabras):**", "**Conecta com:**": "**Conecta con:**", "**Discordo/duvido:**": "**No estoy de acuerdo / dudo:**", "caderno-de-campo.md": "cuaderno-de-campo.md"}};
+const LOCALE={pt:'pt-BR',es:'es-ES',en:'en-GB'};
+const TY=["substack", "curso", "v\u00eddeo", "livro", "artigo", "podcast", "explorar", "busca"];
+const PAT={es:[
+ [/^Roleta de estudos de (.+)$/,'Ruleta de estudios de $1'],
+ [/^Trilha: (.+)$/,'Ruta: $1'],
+ [/^Seguindo o fio: (.*)$/,'Siguiendo el hilo: $1'],
+ [/^Ler sobre (.+)$/,'Leer sobre $1'],
+ [/^Ir mais fundo: (.+) ↓$/,(m,a)=>'Ir más a fondo: '+tr(a)+' ↓'],
+ [/^(\d+) links · (\d+) fios$/,'$1 enlaces · $2 hilos'],
+ [/^· (\d+) fios$/,'· $1 hilos'],
+ [/^Fios \((\d+)\)$/,'Hilos ($1)'],
+ [/^(\d+) subtemas · (\d+) fios · (\d+) estudados$/,'$1 subtemas · $2 hilos · $3 estudiados'],
+ [/^(\d+) missões · ([\d.]+) h estudadas$/,'$1 misiones · $2 h estudiadas'],
+ [/^Passo (\d+) de (\d+)$/,'Paso $1 de $2'],
+ [/^(\d+) passos$/,'$1 pasos'],
+ [/^(\d+) estrelas?$/,(m,n)=>n+(n==='1'?' estrella':' estrellas')],
+ [/^Remover (.+)$/,'Quitar $1'],
+ [/^experiência prática · cerca de (\d+) min$/,'experiencia práctica · unos $1 min'],
+ [/^Nada cabe em (\d+) min nos temas ligados\. Escolha mais tempo ou “Tanto faz”\.$/,'Nada cabe en $1 min en los temas activados. Elige más tiempo o «Me da igual».'],
+ [/^Feito! Está no histórico( e no caderno)?\.( A conexão que você anotou virou um fio novo na teia\.)? Pode parar por hoje( ou seguir um fio:|\.)$/,(m,a,b,c)=>'¡Hecho! Está en el historial'+(a?' y en el cuaderno':'')+'.'+(b?' La conexión que anotaste se convirtió en un hilo nuevo de la red.':'')+' Puedes parar por hoy'+(c==='.'?'.':' o seguir un hilo:')],
+ [/^Crítica a “(.+)” \(busca\)$/,'Crítica a «$1» (búsqueda)'],
+ [/^(.*?)(substack|curso|vídeo|livro|artigo|podcast|explorar|busca)( · (?:cerca de )?\d+ min)$/,(m,a,t,b)=>a.replace(/^(Porta de entrada|Mergulho|Fonte original|Contraponto)/,x=>tr(x))+tr(t)+b.replace('cerca de','unos')],
+ [/Trilha: |Experiências práticas/,m=>m],[/.*/,null]
+]};
+let LANG='pt';
+function tr(x){
+ if(LANG==='pt'||x==null)return x;
+ const D=DICT[LANG]||{},k=String(x).trim();if(!k)return x;
+ if(Object.prototype.hasOwnProperty.call(D,k))return String(x).replace(k,D[k]);
+ for(const [re,to] of (PAT[LANG]||[])){if(to===null)break;if(re.test(k)&&re.source!=='Trilha: |Experiências práticas')return String(x).replace(k,k.replace(re,to))}
+ if(LANG==='es'&&/Trilha: |Experiências práticas/.test(k))return String(x).replace(/Trilha: /g,'Ruta: ').replace(/Experiências práticas/g,'Experiencias prácticas');
+ return x;
+}
+function walk(n){
+ if(n.nodeType===3){if(n.__o!==undefined&&n.nodeValue!==n.__t)n.__o=undefined;const o=n.__o??n.nodeValue,t=tr(o);if(t!==n.nodeValue){n.__o=o;n.__t=t;n.nodeValue=t}return}
+ if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+ for(const a of ['placeholder','aria-label','title','label']){const v=n.getAttribute(a);if(v){const K='__o'+a,KT='__t'+a;if(n[K]!==undefined&&v!==n[KT])n[K]=undefined;const o=n[K]??v,t=tr(o);if(t!==v){n[K]=o;n[KT]=t;n.setAttribute(a,t)}}}
+ for(const c of n.childNodes)walk(c);
+}
+const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else if(m.type==='attributes')walk(m.target);else m.addedNodes.forEach(walk)}});
+window.tr=tr;
+window.setLang=l=>{LANG=DICT[l]?l:'pt';window.LOC=LOCALE[LANG];document.documentElement.lang=LANG==='pt'?'pt-BR':LANG;try{localStorage.setItem('roleta.lang',LANG)}catch(e){}walk(document.body);document.title=tr(document.title)};
+mo.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','label']});
+let L0='pt';try{L0=localStorage.getItem('roleta.lang')||''}catch(e){}if(!L0)L0=(navigator.language||'').slice(0,2);
+window.setLang(L0);
+}
+</script>
+<script>
+function app(CFG,PROG,CODE,NOME){
+window.setLang((CFG&&CFG.lang)||'pt');const KEY='roleta.'+CODE,OLD='roleta.none';
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const rid=()=>Math.random().toString(36).slice(2,9);
+const R=(title,url,type,min)=>({id:rid(),title,url,type,min});
+const B=(title,q,min)=>({id:rid(),title,url:'',type:'busca',min,q});
+const C=(t,u,ty,m,q)=>Object.assign(q?B(t,q,m):R(t,u,ty,m),{lv:'contra'});
+const F=(t,u,ty,m)=>Object.assign(R(t,u,ty,m),{lv:'fonte'});
+const S=(id,name,res)=>({id,name,res});
+const T=(id,name,util,subs)=>({id,name,util,on:true,subs});
+const hid=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return 'r'+(h>>>0).toString(36)};
+const norm=r=>{if(r&&!r.id)r.id=hid(r.title+'|'+(r.url||r.q||''));return r};
+const DEFAULT=()=>{const d=JSON.parse(JSON.stringify(CFG||{}));d.topics=(d.topics||[]).map(t=>Object.assign({on:true,util:2},t,{subs:(t.subs||[]).map(sb=>Object.assign({},sb,{res:(sb.res||[]).map(norm)}))}));d.links=d.links||[];delete d.trails;return d};
+const PAUTAS=(CFG&&CFG.pautas)||[];const BRANDS={molly:'MollyDolly',dani:'Seu perfil',navix:'Navix'};
+const TRAILS=((CFG&&CFG.trails)||[]).map(tr=>Object.assign({},tr,{steps:(tr.steps||[]).map(x=>Object.assign({},x,x.r?{r:norm(Object.assign({},x.r))}:{}))}));
+const K2={ler:'Ler',ouvir:'Ouvir',ver:'Ver',fazer:'Fazer',escrever:'Escrever',ir:'Ir'};
+const TODO={substack:'Leia 1 post (o mais recente ou um do “Top”). Anote 1 frase que você usaria num conteúdo seu.',curso:'Faça só 1 lição. Parar no meio é permitido; abrir outra coisa não.',vídeo:'Assista 1 vídeo e pause uma vez para anotar a ideia principal.',livro:'Leia 1 capítulo. Escreva o trecho que ficou com suas palavras.',artigo:'Leia 1 texto (ou 1 seção). Anote uma pergunta que ele te deixou.',podcast:'Ouça no tempo indicado, de preferência caminhando. Anote 1 coisa para testar.',explorar:'Escolha UMA newsletter da lista e assine. Só uma — a roleta cuida do resto.',busca:'Assista ao primeiro resultado que parecer bom. Não abra uma segunda aba.'};
+const PAL=['#e6ff4d','#ff6b8b','#5ee6c9','#ffb547','#b69cff','#6fd3ff','#ff8a5c','#9df27a','#f78fe3','#ffd84d','#7ce0ff','#ffa3a3','#c3f25a','#d7a6ff','#4de0a6','#ffc27a','#ff9ad5','#a6f0ff','#f5e663','#ffb3c7','#8ef0c8','#c9b6ff','#ffcf70','#9fd8ff','#ff9ec4'];
+const TIMES=[[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[0,'Tanto faz']];
+const MODES=[['tema','Por tema (com estrelas)'],['tudo','Surpresa total'],['exp','Experiência prática']];
+const KIND={ir:'Ir',ouvir:'Ouvir',ver:'Ver',fazer:'Fazer'};
+
+let st;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};clearTimeout(save.t);save.t=setTimeout(()=>pushRemote(CODE,st),1200)};
+st=(PROG&&Array.isArray(PROG.topics))?PROG:null;if(!st){try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){st=null}}
+if(!st||!Array.isArray(st.topics)){
+ st=Object.assign(DEFAULT(),{hist:[],time:30,mode:'tema',focus:''});
+}
+st.links=st.links||[];
+{const DD=DEFAULT();DD.topics.forEach(t=>{const ex=st.topics.find(x=>x.id===t.id);if(!ex){if(!(st.removed||[]).includes(t.id))st.topics.push(t)}else t.subs.forEach(sb=>{if(!ex.subs.some(x=>x.id===sb.id))ex.subs.push(sb)})});const have=new Set(st.topics.flatMap(t=>t.subs.map(s=>s.id)));DD.links.forEach(l=>{if(have.has(l[0])&&have.has(l[1])&&!st.links.some(x=>(x[0]===l[0]&&x[1]===l[1])||(x[0]===l[1]&&x[1]===l[0])))st.links.push(l)})}
+st.notes=st.notes||[];st.trails=st.trails||{};st.posts=st.posts||[];st.brand=st.brand||'molly';
+{const DD=DEFAULT(),rm=new Set(st.removedRes||[]),M={};st.topics.forEach(t=>t.subs.forEach(s=>M[s.id]=s));DD.topics.forEach(t=>t.subs.forEach(s=>{const m=M[s.id];if(!m)return;s.res.forEach(r=>{const ex=m.res.find(x=>x.title===r.title);if(ex){if(r.lv&&!ex.lv)ex.lv=r.lv}else if(!rm.has(r.title))m.res.push(r)})}))}
+{const D=DEFAULT().links;st.links.forEach(l=>{if(!l[3]){const d=D.find(x=>(x[0]===l[0]&&x[1]===l[1])||(x[0]===l[1]&&x[1]===l[0]));if(d)l[3]=d[3]}})}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const color=t=>PAL[st.topics.indexOf(t)%PAL.length];
+const href=r=>r.url||yt(r.q||r.title);
+const fits=r=>!st.time||r.min<=st.time;
+const LV={entrada:'Porta de entrada',mergulho:'Mergulho',fonte:'Fonte original',contra:'Contraponto'},LVK=['entrada','mergulho','fonte','contra'];
+const lvOf=r=>r.lv||(/gutenberg|wikisource|sacred-texts|simulation\.pdf|escholarship/.test(r.url||'')?'fonte':(r.type==='curso'||r.type==='podcast'||r.min>=40)?'mergulho':'entrada');
+const autoContra=s=>Object.assign(B('Crítica a “'+s.name+'” (busca)','crítica '+s.name,15),{lv:'contra',id:'auto-'+s.id});
+function levels(s){const g=LVK.map(k=>({k,res:s.res.filter(r=>lvOf(r)===k)}));if(!g[3].res.length)g[3].res=[autoContra(s)];return g}
+const lvTag=r=>`<span class="lv lv-${lvOf(r)}">${LV[lvOf(r)]}</span>`;
+const today=()=>new Date().toLocaleDateString(window.LOC||'pt-BR');
+function subOptions(ex){return st.topics.map(t=>`<optgroup label="${esc(t.name)}">${t.subs.filter(s=>s.id!==ex).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}
+function cadForm(sid,ph,closed){return `<details class="cad"${closed?'':' open'}><summary>Caderno de campo${closed?' (abra para anotar)':''}</summary>
+ <label>Pergunta que eu levei<input id="cq" placeholder="O que eu queria descobrir?"></label>
+ <label>A ideia, com as minhas palavras<textarea id="ci" rows="2" placeholder="${esc(ph||'Sem copiar: como você explicaria a alguém?')}"></textarea></label>
+ <label>Isso conversa com…<select id="cc"><option value="">Nenhum subtema</option>${subOptions(sid)}</select></label>
+ <label>Do que eu discordo ou duvido<textarea id="cd" rows="2"></textarea></label></details>`}
+const cv=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+function saveCad(sid,title){const n={id:rid(),date:today(),sub:sid,title,q:cv('cq'),i:cv('ci'),c:cv('cc'),d:cv('cd')};if(!(n.q||n.i||n.c||n.d))return '';st.notes.push(n);if(n.c&&!st.links.some(l=>(l[0]===sid&&l[1]===n.c)||(l[1]===sid&&l[0]===n.c))){st.links.push([sid,n.c,n.q||'Conexão do meu caderno',null,1]);return 'fio'}return 'nota'}
+function studied(){const S=new Set(st.notes.map(n=>n.sub)),byName={};st.topics.forEach(t=>t.subs.forEach(s=>byName[s.name]=s.id));st.hist.forEach(h=>{if(h.sid)S.add(h.sid);else if(byName[h.sub])S.add(byName[h.sub])});Object.entries(st.trails).forEach(([id,n])=>{const T=TRAILS.find(x=>x.id===id);if(T)T.steps.slice(0,n).forEach(x=>S.add(x.s))});return S}
+const active=()=>st.topics.filter(t=>t.on&&t.subs.some(s=>s.res.length));
+const findSub=id=>{for(const t of st.topics)for(const s of t.subs)if(s.id===id)return{t,s};return null};
+const threadsOf=id=>st.links.filter(l=>l[0]===id||l[1]===id).map(l=>({other:findSub(l[0]===id?l[1]:l[0]),q:l[2]||'',x:l[3]})).filter(x=>x.other);
+const expLine=x=>x?`<span class="xp"><span class="xk">${KIND[x.k]||'Fazer'}</span>${esc(x.t)} <span class="mins">· ${x.m} min</span></span>`:'';
+
+function chips(){
+ $('times').innerHTML=TIMES.map(([v,l])=>`<button class="chip" data-t="${v}" aria-pressed="${st.time===v}">${l}</button>`).join('');
+ $('modes').innerHTML=MODES.map(([v,l])=>`<button class="chip" data-m="${v}" aria-pressed="${st.mode===v}">${l}</button>`).join('');
+}
+let rot=0;
+function wheel(){
+ const A=active(),s=$('wheel');
+ if(!A.length){s.innerHTML='<circle r="200" fill="#ffffff22"/><text text-anchor="middle" fill="#fff" font-size="16">Ligue um tema</text>';return}
+ const n=A.length,a=2*Math.PI/n,fs=n>22?8:n>19?8.5:n>14?9.5:n>11?10.5:12.5;
+ s.innerHTML='<circle r="206" fill="#fff"/>'+A.map((t,i)=>{
+  const a0=i*a-Math.PI/2,a1=a0+a,deg=(a0+a/2)*180/Math.PI;
+  const name=t.name.length>17?t.name.slice(0,16)+'…':t.name;
+  const p=n===1?`<circle r="200" fill="${color(t)}"/>`:`<path d="M0 0L${200*Math.cos(a0)} ${200*Math.sin(a0)}A200 200 0 0 1 ${200*Math.cos(a1)} ${200*Math.sin(a1)}Z" fill="${color(t)}" stroke="#fff" stroke-width="2.5"/>`;
+  const fl=Math.cos(a0+a/2)<0;return p+`<text transform="rotate(${fl?deg+180:deg}) translate(${fl?-128:128} 0)" text-anchor="middle" dominant-baseline="middle" font-family="Unbounded,sans-serif" font-size="${fs}" font-weight="700" fill="#10133a">${esc(name)}</text>`;
+ }).join('');
+}
+const pickW=(list,w)=>{let r=Math.random()*list.reduce((s,x)=>s+w(x),0);for(const x of list){r-=w(x);if(r<=0)return x}return list[list.length-1]};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let spinning=false,last=null;
+function spin(skipId){
+ if(spinning)return;
+ const A=active();if(!A.length){$('mission').innerHTML='<p class="empty">Nenhum tema ligado. Ligue pelo menos um em “Meus temas”.</p>';return}
+ if(st.mode==='exp'){const on=new Set(A.flatMap(t=>t.subs.map(s=>s.id)));const L=st.links.filter(l=>l[3]&&(on.has(l[0])||on.has(l[1]))&&(!st.time||l[3].m<=st.time)&&l!==skipId);if(!L.length)return noFit();const l=rnd(L),f=findSub(on.has(l[0])?l[0]:l[1]);return go(f.t,()=>{last={link:l};showExp()})}
+ const pool=A.flatMap(t=>t.subs.flatMap(s=>s.res.filter(r=>fits(r)&&r.id!==skipId).map(r=>({t,s,r}))));
+ if(!pool.length)return noFit();
+ let pick;
+ if(st.mode==='tudo')pick=rnd(pool);
+ else{const t=pickW([...new Set(pool.map(x=>x.t))],t=>t.util||1);pick=rnd(pool.filter(x=>x.t===t))}
+ go(pick.t,()=>{last=pick;show()});
+}
+function go(topic,after){
+ const A=active(),n=A.length,seg=360/n,centre=Math.max(0,A.indexOf(topic))*seg+seg/2,jit=(Math.random()-.5)*seg*.6;
+ rot+=360*5+((360-centre-jit)-(rot%360)+360)%360;
+ spinning=true;$('wheel').style.transform=`rotate(${rot}deg)`;
+ $('mission').innerHTML='<p class="empty">Girando…</p>';
+ const done=()=>{spinning=false;after()};
+ matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,4300);
+}
+function showExp(){
+ const l=last.link,a=findSub(l[0]),b=findSub(l[1]),x=l[3];
+ $('mission').innerHTML=`<span class="tag" style="background:${color(a.t)}">${esc(a.s.name)}</span> <span class="tag" style="background:${color(b.t)}">${esc(b.s.name)}</span>
+ <h3>${KIND[x.k]}: ${esc(x.t)}</h3>
+ <div class="meta">experiência prática · cerca de ${x.m} min</div>
+ ${l[2]?`<div class="todo"><strong>Leve esta pergunta:</strong> ${esc(l[2])}</div>`:''}
+ ${cadForm(a.s.id,'O que eu senti ou percebi?',1)}
+ <div class="row"><button id="doneExp">Fiz ✓</button><button id="skipExp">Não hoje, outra</button><button class="pick2" data-go="${esc(a.s.id)}">Ler sobre ${esc(a.s.name)}</button></div>`;
+}
+function noFit(){$('mission').innerHTML=`<p class="empty">Nada cabe em ${st.time} min nos temas ligados. Escolha mais tempo ou “Tanto faz”.</p>`}
+function studySub(id,via){
+ const f=findSub(id);if(!f)return;
+ const rs=f.s.res.filter(fits),list=rs.length?rs:f.s.res;
+ if(!list.length){$('mission').innerHTML='<p class="empty">Esse subtema ainda não tem links. Adicione um em “Meus temas”.</p>';return}
+ last={t:f.t,s:f.s,r:rnd(list),via:via&&via.q,vx:via&&via.x};show();
+ document.querySelector('.hero').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function threadButtons(id,cls){
+ return threadsOf(id).map(x=>`<button class="thread ${cls||''}" data-go="${esc(x.other.s.id)}"><b><span class="dot" style="background:${color(x.other.t)};width:10px;height:10px"></span> ${esc(x.other.s.name)}</b><i>${esc(x.q||x.other.t.name)}</i>${expLine(x.x)}</button>`).join('');
+}
+function show(){
+ const {t,s,r,via,vx}=last;
+ const th=threadButtons(s.id),ls=levels(s),nx=ls.slice(LVK.indexOf(lvOf(r))+1).find(x=>x.res.length);
+ $('mission').innerHTML=`${via?`<p class="small" style="margin:0 0 8px">Seguindo o fio: “${esc(via)}”</p>`:''}<span class="tag" style="background:${color(t)}">${esc(t.name)} › ${esc(s.name)}</span>
+ <h3>${esc(r.title)}</h3>
+ <div class="meta">${lvTag(r)}${esc(r.type)} · cerca de ${r.min} min</div>
+ <div class="todo"><strong>Missão:</strong> ${esc(TODO[r.type]||'Dedique só o tempo indicado e anote 1 ideia.')}</div>
+ <a class="open" href="${esc(href(r))}" target="_blank" rel="noopener">Abrir o link ↗</a>
+ ${cadForm(s.id,'',1)}
+ <div class="row"><button id="done">Concluí ✓</button><button id="skip">Não hoje, outra</button>${nx?`<button id="deeper" data-lv="${nx.k}">Ir mais fundo: ${LV[nx.k]} ↓</button>`:''}</div>
+ ${vx?`<div class="todo" style="margin-top:16px"><strong>Na prática:</strong> ${expLine(vx)}</div>`:''}
+ ${th?`<div class="threads"><span class="small">Se ainda tiver energia, siga um fio:</span>${th}</div>`:''}`;
+}
+
+/* ---------- teia ---------- */
+let sel=null;
+function stars(){let s='',x=12345;const r=()=>(x=(x*16807)%2147483647)/2147483647;for(let i=0;i<140;i++)s+=`<circle cx="${(r()*1280-640).toFixed(0)}" cy="${(r()*1280-640).toFixed(0)}" r="${(r()*1.6+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.5+.15).toFixed(2)}"/>`;return s}
+const STARS=stars();
+function layout(){
+ const P={},N=st.topics.length||1;
+ st.topics.forEach((t,i)=>{
+  const a=i/N*2*Math.PI-Math.PI/2,w=2*Math.PI/N*.78,k=t.subs.length;
+  P[t.id]={x:150*Math.cos(a),y:150*Math.sin(a),a,t};
+  t.subs.forEach((s,j)=>{const b=a+(k>1?(j-(k-1)/2)*(w/(k-1||1)):0),r=300+(j%2)*26;P[s.id]={x:r*Math.cos(b),y:r*Math.sin(b),a:b,r,t,s}});
+ });
+ return P;
+}
+function lab(p,txt,r0,size,weight,fill,inward){
+ let deg=p.a*180/Math.PI,flip=Math.cos(p.a)<0;
+ const r=r0,x=r*Math.cos(p.a),y=r*Math.sin(p.a);
+ let anchor=inward?(flip?'start':'end'):(flip?'end':'start');
+ if(flip)deg+=180;
+ return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${deg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="${anchor}" dominant-baseline="middle" font-size="${size}" font-weight="${weight}" fill="${fill}" paint-order="stroke" stroke="#0b0e2a" stroke-width="4" stroke-linejoin="round">${esc(txt)}</text>`;
+}
+function map(){
+ const ST=studied(),P=layout(),svg=$('map');svg.setAttribute('viewBox','-585 -585 1170 1170');
+ const near=new Set();if(sel){near.add(sel);threadsOf(sel).forEach(x=>near.add(x.other.s.id))}
+ const foc=st.focus;
+ const dim=(sid,tid)=>(sel&&!near.has(sid))||(foc&&tid!==foc&&!(sel&&near.has(sid)));
+ let g=STARS;
+ st.links.forEach(([a,b])=>{const p=P[a],q=P[b];if(!p||!q)return;
+  const hot=sel&&(a===sel||b===sel),fo=foc&&(p.t.id===foc||q.t.id===foc);
+  const op=hot?.95:sel?.06:foc?(fo?.7:.06):.28;
+  g+=`<path d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${((p.x+q.x)*.22).toFixed(1)} ${((p.y+q.y)*.22).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}" fill="none" stroke="${hot?'#e6ff4d':color(p.t)}" stroke-width="${hot?3:1.6}" opacity="${op}"/>`});
+ st.topics.forEach(t=>{const p=P[t.id],d=foc&&foc!==t.id;
+  t.subs.forEach(s=>{const q=P[s.id];g+=`<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${color(t)}" stroke-width="1" opacity="${d||sel?.12:.35}"/>`});
+  g+=`<g class="node" data-topic="${esc(t.id)}" opacity="${d?.25:1}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="15" fill="${color(t)}" stroke="#0b0e2a" stroke-width="3"/><title>${esc(t.name)}</title></g>`;
+ });
+ st.topics.forEach(t=>t.subs.forEach(s=>{const q=P[s.id],d=dim(s.id,t.id),on=s.id===sel;
+  g+=`<g class="node" tabindex="0" role="button" aria-label="${esc(s.name)}" data-sub="${esc(s.id)}" opacity="${d?.22:1}">${ST.has(s.id)?`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="14" fill="none" stroke="#fff" stroke-width="2"/>`:''}<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${on?12:8}" fill="${on?'#e6ff4d':color(t)}" stroke="${on?'#fff':'none'}" stroke-width="2"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="20" fill="transparent"/>${lab(q,s.name.length>30?s.name.slice(0,29)+'…':s.name,q.r+16,15,on?700:500,on?'#e6ff4d':'#eef0ff',false)}</g>`}));
+ svg.innerHTML=g;
+}
+function panel(){
+ const el=$('panel');
+ if(!sel&&st.focus){const t=st.topics.find(x=>x.id===st.focus);if(t){el.innerHTML=`<span class="tag" style="background:${color(t)}">Tema</span><h3>${esc(t.name)}</h3><p class="small">Escolha um subtema para ver links e fios:</p>${t.subs.map(s=>`<button class="thread pick" data-go="${esc(s.id)}"><b>${esc(s.name)}</b><i>${s.res.length} links · ${threadsOf(s.id).length} fios</i></button>`).join('')}`;return}}
+ if(!sel){el.innerHTML=`<p class="small" style="margin:0">Nenhum ponto escolhido.</p><h3>Por onde começar?</h3><p class="small">Toque num ponto da teia, num tema da legenda ou sorteie um subtema para explorar os fios dele.</p><button id="randSub" style="color:#e6ff4d">Sortear um subtema</button><p class="small" style="margin-top:16px">${st.topics.reduce((n,t)=>n+t.subs.length,0)} subtemas · ${st.links.length} fios · ${studied().size} estudados</p>`;return}
+ const f=findSub(sel);if(!f){sel=null;return panel()}
+ const opts=st.topics.map(t=>`<optgroup label="${esc(t.name)}">${t.subs.filter(s=>s.id!==sel).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
+ el.innerHTML=`<span class="tag" style="background:${color(f.t)}">${esc(f.t.name)}</span><h3>${esc(f.s.name)}</h3>
+ ${levels(f.s).map(g=>`<p class="lvh">${LV[g.k]}</p><ul>${g.res.map(r=>`<li><a href="${esc(href(r))}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="small">· ${esc(r.type)} · ${r.min} min</span></li>`).join('')||'<li class="small">Ainda vazio. Adicione em “Meus temas”.</li>'}</ul>`).join('')}
+ <div class="row"><button id="studyNow" style="background:#e6ff4d;color:#10133a;border-color:#e6ff4d">Estudar isso agora</button><button id="clearSel" style="color:#eef0ff">Fechar</button></div>
+ <p class="small" style="margin:18px 0 0">Fios (${threadsOf(sel).length})</p>${threadButtons(sel,'pick')||'<p class="small">Nenhum fio ainda.</p>'}
+ <details class="add"><summary style="color:#9aa4ff">+ Conectar com outro subtema</summary>
+  <form id="linkForm" class="form"><select class="full" name="to" aria-label="Subtema">${opts}</select><input class="full" name="q" placeholder="Pergunta-ponte (opcional)"><select name="k" aria-label="Tipo de experiência"><option value="fazer">Fazer</option><option value="ir">Ir</option><option value="ouvir">Ouvir</option><option value="ver">Ver</option></select><input name="m" type="number" min="5" step="5" value="30" aria-label="Minutos"><input class="full" name="xt" placeholder="Experiência prática (opcional): um lugar, algo para ouvir, ver ou fazer"><button class="full" style="color:#eef0ff">Criar fio</button></form></details>`;
+}
+function focusSel(){$('focus').innerHTML='<option value="">Todos os temas</option>'+st.topics.map(t=>`<option value="${esc(t.id)}"${st.focus===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}
+function legend(){$('legend').innerHTML=st.topics.map(t=>`<button class="lg" data-topic="${esc(t.id)}" aria-pressed="${st.focus===t.id}"><span class="dot" style="background:${color(t)};width:10px;height:10px"></span>${esc(t.name)}</button>`).join('')}
+function teia(){focusSel();legend();map();panel()}
+function pickNode(id){sel=sel===id?null:id;map();panel()}
+
+/* ---------- temas, histórico ---------- */
+function topicsUI(){
+ $('topics').innerHTML=st.topics.map((t,ti)=>`<article class="tp ${t.on?'':'off'}" data-ti="${ti}">
+  <div class="tphead"><h3><span class="dot" style="background:${color(t)}"></span>${esc(t.name)}</h3><button class="switch" data-act="toggle">${t.on?'Na roda':'Fora da roda'}</button></div>
+  <div class="tphead"><div class="stars" role="group" aria-label="Utilidade">${[1,2,3].map(v=>`<button data-act="util" data-v="${v}" class="${v<=t.util?'on':''}" aria-label="${v} estrela${v>1?'s':''}">★</button>`).join('')}</div><span class="small">${['','curiosidade','útil','prioridade'][t.util]}</span></div>
+  ${t.subs.map((s,si)=>`<div class="sub"><h4>${esc(s.name)} <span class="mins">· ${threadsOf(s.id).length} fios</span></h4><ul class="res">${s.res.map((r,ri)=>`<li><a href="${esc(href(r))}" target="_blank" rel="noopener">${esc(r.title)}</a><span class="mins">${LV[lvOf(r)]} · ${esc(r.type)} · ${r.min} min</span><button class="x" data-act="delres" data-si="${si}" data-ri="${ri}" aria-label="Remover ${esc(r.title)}">×</button></li>`).join('')||'<li class="small">Sem links ainda.</li>'}</ul></div>`).join('')}
+  <details class="add"><summary>+ Link ou subtema</summary>
+   <form class="form" data-act="addres">
+    <select class="full" name="si" aria-label="Subtema">${t.subs.map((s,si)=>`<option value="${si}">${esc(s.name)}</option>`).join('')}<option value="new">+ Novo subtema…</option></select>
+    <input class="full" name="newsub" placeholder="Nome do novo subtema (se escolheu “Novo”)">
+    <input class="full" name="title" placeholder="Título do link (opcional se só criar subtema)">
+    <input class="full" name="url" type="url" placeholder="https://… (vazio = busca no YouTube pelo título)">
+    <select name="type">${Object.keys(TODO).map(k=>`<option>${k}</option>`).join('')}</select>
+    <input name="min" type="number" min="5" step="5" value="15" aria-label="Minutos">
+    <select class="full" name="lv" aria-label="Nível"><option value="">Nível automático</option><option value="entrada">Porta de entrada</option><option value="mergulho">Mergulho</option><option value="fonte">Fonte original</option><option value="contra">Contraponto</option></select>
+    <button class="full">Salvar</button>
+   </form></details>
+  <div class="row"><button class="x" style="width:auto;padding:0 8px;font-size:14px" data-act="deltopic">Apagar tema</button></div>
+ </article>`).join('');
+}
+function histUI(){
+ const H=st.hist;
+ if(!H.length){$('hist').innerHTML='<p class="empty">Nada concluído ainda. A primeira missão é a mais difícil — gire lá em cima.</p>';return}
+ const tot={};H.forEach(h=>tot[h.topic]=(tot[h.topic]||0)+h.min);
+ const max=Math.max(...Object.values(tot)),all=H.reduce((s,h)=>s+h.min,0);
+ $('hist').innerHTML=`<h2 style="font-size:28px">${H.length} missões · ${Math.round(all/6)/10} h estudadas</h2>
+ <div style="margin:18px 0 26px;display:grid;gap:8px">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4.5em;gap:10px;align-items:center"><span>${esc(k)}</span><span style="height:14px;border-radius:7px;background:var(--blue);width:${v/max*100}%"></span><span class="small" style="text-align:right;white-space:nowrap">${v} min</span></div>`).join('')}</div>
+ <ul class="res">${H.slice().reverse().map(h=>`<li style="display:block"><strong>${esc(h.title)}</strong> <span class="mins">· ${esc(h.topic)}${h.sub?' › '+esc(h.sub):''} · ${esc(h.date)} · ${h.min} min</span>${h.note?`<div class="small">“${esc(h.note)}”</div>`:''}</li>`).join('')}</ul>`;
+}
+
+/* ---------- estúdio de conteúdo ---------- */
+let pauta=null;
+function caderPauta(){const n=st.notes.filter(x=>x.i).slice(-1)[0];if(!n)return null;const f=findSub(n.sub);return {id:'cad-'+n.id,b:['molly','dani','navix'].includes(st.brand)?st.brand:'dani',f:'Post LinkedIn',c:'LinkedIn',t:'Do meu caderno: transforme esta ideia em post'+(f?' ('+f.s.name+')':''),g:n.i,cad:1}}
+function studioUI(){
+ if(!PAUTAS.length){$('estudio').hidden=true;$('howest').hidden=true;return}
+ const opts=[['molly','MollyDolly'],['dani','Seu perfil'],['navix','Navix'],['todas','Todas'],['cad','Do meu caderno']];
+ $('sbrands').innerHTML=opts.map(([v,l])=>`<button class="chip" data-brand="${v}" aria-pressed="${st.brand===v}">${l}</button>`).join('');
+ const P=st.posts;$('scount').textContent=P.length;
+ const wk=Date.now()-7*864e5,w=P.filter(x=>x.ts&&x.ts>wk).length;
+ $('sweek').textContent=`${w} de 3 nesta semana`+(w>=3?' — meta batida.':'.');
+ $('slist').innerHTML=P.length?`<p class="small" style="margin:14px 0 4px">Últimos posts</p><ul class="res">${P.slice(-5).reverse().map(x=>`<li style="display:block"><strong>${esc(x.title)}</strong> <span class="mins">· ${esc(BRANDS[x.b]||'')} · ${esc(x.date)}</span></li>`).join('')}</ul>`:'';
+}
+function sortPauta(skip){
+ let pool;
+ if(st.brand==='cad'){const c=caderPauta();if(!c){$('pauta').innerHTML='<p class="empty" style="margin:0">O caderno ainda não tem ideias anotadas. Conclua uma missão anotando 1 ideia e volte aqui.</p>';return}pauta=c;return showPauta()}
+ const done=new Set(st.posts.map(x=>x.id));
+ pool=PAUTAS.filter(x=>(st.brand==='todas'||x.b===st.brand)&&x.id!==skip);
+ const fresh=pool.filter(x=>!done.has(x.id));pauta=rnd(fresh.length?fresh:pool);showPauta();
+}
+function showPauta(){
+ const x=pauta;$('pauta').innerHTML=`<span class="tag" style="background:var(--acid)">${esc(BRANDS[x.b])} · ${esc(x.f)} · ${esc(x.c)}</span>
+ <h3>${esc(x.t)}</h3>
+ <div class="hook">${esc(x.g)}</div>
+ <p class="small" style="margin:0">${x.cad?'Esta é a sua ideia, com as suas palavras. Escreva o post a partir dela.':'Gancho pronto para adaptar. Troque o que estiver entre colchetes e escreva o resto com a sua voz.'}</p>
+ <div class="row"><button id="posted" style="background:var(--blue);color:#fff;border-color:var(--blue)">Postei ✓</button><button id="pskip">Outra pauta</button><button id="pcopy">Copiar gancho</button></div><p class="small" id="pmsg" aria-live="polite" style="margin:8px 0 0"></p>`;
+}
+function trailsUI(){
+ if(!TRAILS.length){$('trilhas').hidden=true;return}
+ $('tcards').innerHTML=TRAILS.map(T=>{const n=Math.min(st.trails[T.id]||0,T.steps.length);return `<button class="tcard" data-trail="${T.id}" aria-pressed="${st.openTrail===T.id}"><b>${esc(T.name)}</b><i>${esc(T.desc)}</i><span class="bar"><span style="width:${n/T.steps.length*100}%"></span></span><span class="small">${n===T.steps.length?'Concluída':n?`Passo ${n+1} de ${T.steps.length}`:`${T.steps.length} passos`}</span></button>`}).join('');
+ const T=TRAILS.find(x=>x.id===st.openTrail);if(!T){$('tdetail').innerHTML='';return}
+ const n=st.trails[T.id]||0;
+ $('tdetail').innerHTML=`<div class="tdet"><h3>${esc(T.name)}</h3><p class="small" style="margin:6px 0 0">${esc(T.desc)}</p><ol class="steps">${T.steps.map((x,i)=>{const f=findSub(x.s),cls=i<n?'done':i===n?'cur':'';
+  const head=`<span class="k">${K2[x.k]||'Fazer'}</span>${f?` · <span class="small">${esc(f.t.name)} › ${esc(f.s.name)}</span>`:''}<div>${esc(x.t)}</div>`;
+  if(i!==n)return `<li class="step ${cls}">${head}</li>`;
+  return `<li class="step cur">${head}${x.r?`<p style="margin:10px 0 0">${lvTag(x.r)}<a href="${esc(href(x.r))}" target="_blank" rel="noopener">${esc(x.r.title)}</a> <span class="small">· ${esc(x.r.type)} · ${x.r.min} min</span></p>`:''}${cadForm(x.s,x.k==='escrever'?'Escreva aqui (ou no papel e cole depois)':'')}<div class="row"><button data-tstep="${T.id}" style="background:var(--blue);color:#fff;border-color:var(--blue)">Concluí este passo ✓</button></div></li>`}).join('')}</ol>
+  ${n>=T.steps.length?`<p><strong>Trilha concluída.</strong> Releia o seu caderno desta trilha antes de começar outra.</p>`:''}<div class="row"><button data-treset="${T.id}">Recomeçar a trilha</button></div></div>`;
+}
+function notesUI(){
+ const sel2=$('cadf');if(!sel2)return;const cur=sel2.value;
+ const tops=st.topics.filter(t=>st.notes.some(n=>t.subs.some(s=>s.id===n.sub)));
+ sel2.innerHTML='<option value="">Todo o caderno</option>'+tops.map(t=>`<option value="${esc(t.id)}"${cur===t.id?' selected':''}>${esc(t.name)}</option>`).join('');
+ const list=notesFiltered();
+ $('cadlist').innerHTML=list.length?list.slice().reverse().map(n=>{const f=findSub(n.sub),c=n.c&&findSub(n.c);return `<article class="tp" style="margin-top:12px"><span class="small">${esc(n.date)} · ${f?esc(f.t.name)+' › '+esc(f.s.name):''}</span><h3 style="font-size:16px;margin:6px 0">${esc(n.title)}</h3>${n.q?`<p><b>Pergunta:</b> ${esc(n.q)}</p>`:''}${n.i?`<p><b>Ideia:</b> ${esc(n.i)}</p>`:''}${c?`<p><b>Conecta com:</b> ${esc(c.s.name)}</p>`:''}${n.d?`<p><b>Discordo/duvido:</b> ${esc(n.d)}</p>`:''}</article>`}).join(''):'<p class="empty">O caderno ainda está vazio. Ele se enche quando você conclui uma missão, uma experiência ou um passo de trilha.</p>';
+}
+function notesFiltered(){const tf=($('cadf')||{}).value;if(!tf)return st.notes;const t=st.topics.find(x=>x.id===tf);return t?st.notes.filter(n=>t.subs.some(s=>s.id===n.sub)):st.notes}
+function md(){const t=window.tr;return t('# Caderno de campo')+'\n\n'+notesFiltered().map(n=>{const f=findSub(n.sub),c=n.c&&findSub(n.c);return `## ${n.date} — ${f?f.t.name+' › '+f.s.name:''}\n\n${t('**Fonte:**')} ${n.title}\n`+(n.q?`\n${t('**Pergunta:**')} ${n.q}\n`:'')+(n.i?`\n${t('**Ideia (com minhas palavras):**')} ${n.i}\n`:'')+(c?`\n${t('**Conecta com:**')} ${c.s.name}\n`:'')+(n.d?`\n${t('**Discordo/duvido:**')} ${n.d}\n`:'')}).join('\n')}
+function all(){chips();wheel();studioUI();trailsUI();teia();topicsUI();histUI();notesUI();save()}
+
+document.addEventListener('click',e=>{
+ const lg=e.target.closest('.lg');if(lg){st.focus=st.focus===lg.dataset.topic?'':lg.dataset.topic;save();teia();return}
+ const node=e.target.closest('.node');
+ if(node){if(node.dataset.sub)pickNode(node.dataset.sub);else{st.focus=st.focus===node.dataset.topic?'':node.dataset.topic;save();teia()}return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){if(b.classList.contains('pick')){sel=b.dataset.go;map();panel();return}const from=last&&last.s?last.s.id:null,l=from&&st.links.find(l=>(l[0]===from&&l[1]===b.dataset.go)||(l[1]===from&&l[0]===b.dataset.go));studySub(b.dataset.go,l?{q:l[2],x:l[3]}:null);return}
+ if(b.dataset.trail){st.openTrail=st.openTrail===b.dataset.trail?'':b.dataset.trail;save();trailsUI();return}
+ if(b.dataset.tstep){const T=TRAILS.find(x=>x.id===b.dataset.tstep),i=st.trails[T.id]||0,x=T.steps[i];if(!x)return;const title=x.r?x.r.title:x.t,note=cv('ci');saveCad(x.s,title);const f=findSub(x.s);st.hist.push({topic:'Trilha: '+T.name,sub:f?f.s.name:'',sid:x.s,title,min:x.r?x.r.min:20,note,date:today()});st.trails[T.id]=i+1;all();$('tdetail').scrollIntoView({block:'nearest'});return}
+ if(b.dataset.treset){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para recomeçar (o caderno fica)';return}st.trails[b.dataset.treset]=0;all();return}
+ if(b.id==='cadcopy'){const t=md();navigator.clipboard.writeText(t).then(()=>$('cadmsg').textContent='Copiado.',()=>{$('io').value=t;$('cadmsg').textContent='Não deu para copiar aqui. Use “Baixar .md”.'});return}
+ if(b.id==='caddl'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md()],{type:'text/markdown'}));a.download=window.tr('caderno-de-campo.md');document.body.appendChild(a);a.click();a.remove();$('cadmsg').textContent='Se o download não começar, use “Copiar como Markdown”.'}catch(e){$('cadmsg').textContent='Use “Copiar como Markdown”.'}return}
+ if(b.dataset.t!==undefined){st.time=+b.dataset.t;chips();save();return}
+ if(b.dataset.m){st.mode=b.dataset.m;chips();save();return}
+ if(b.dataset.brand){st.brand=b.dataset.brand;save();studioUI();sortPauta();return}
+ if(b.id==='spin2'){sortPauta();return}
+ if(b.id==='pskip'&&pauta){sortPauta(pauta.id);return}
+ if(b.id==='pcopy'&&pauta){navigator.clipboard.writeText(pauta.g).then(()=>$('pmsg').textContent='Copiado.',()=>$('pmsg').textContent='Selecione o texto e copie com Ctrl/Cmd+C.');return}
+ if(b.id==='posted'&&pauta){st.posts.push({id:pauta.id,b:pauta.b,title:pauta.t,date:today(),ts:Date.now()});st.hist.push({topic:'Estúdio de conteúdo',sub:'Post publicado',sid:'formatos',title:pauta.t,min:30,note:'',date:today()});save();studioUI();histUI();$('pauta').innerHTML='<p class="empty" style="margin:0">Publicado e contado. Um post por vez é assim que a marca nasce.</p>';pauta=null;return}
+ if(b.id==='go'||b.id==='hub'){spin();return}
+ if(b.id==='skip'&&last&&last.r){spin(last.r.id);return}
+ if(b.id==='done'&&last&&last.r){const note=cv('ci'),cm=saveCad(last.s.id,last.r.title);st.hist.push({topic:last.t.name,sub:last.s.name,sid:last.s.id,title:last.r.title,min:last.r.min,note,date:today()});save();histUI();notesUI();teia();const th=threadButtons(last.s.id);$('mission').innerHTML=`<p class="empty" style="margin:0">Feito! Está no histórico${cm?' e no caderno':''}.${cm==='fio'?' A conexão que você anotou virou um fio novo na teia.':''} Pode parar por hoje${th?' ou seguir um fio:':'.'}</p>${th?`<div class="threads">${th}</div>`:''}`;return}
+ if(b.id==='deeper'&&last&&last.s){const L=levels(last.s).find(x=>x.k===b.dataset.lv);if(L){last={t:last.t,s:last.s,r:rnd(L.res)};show()}return}
+ if(b.id==='studyNow'){studySub(sel,null);return}
+ if(b.id==='skipExp'&&last&&last.link){spin(last.link);return}
+ if(b.id==='doneExp'&&last&&last.link){const l=last.link,a=findSub(l[0]);const note=cv('ci');saveCad(l[0],l[3].t);st.hist.push({topic:'Experiências práticas',sub:a?a.s.name:'',sid:l[0],title:l[3].t,min:l[3].m,note,date:today()});save();histUI();notesUI();teia();$('mission').innerHTML='<p class="empty" style="margin:0">Vivido e anotado no histórico.</p>';last=null;return}
+ if(b.id==='clearSel'){sel=null;map();panel();return}
+ if(b.id==='randSub'){const subs=st.topics.flatMap(t=>t.subs);if(subs.length)pickNode(rnd(subs).id);return}
+ if(b.getAttribute('role')==='tab'){['temas','hist','cad','dados'].forEach(k=>{$('t-'+k).setAttribute('aria-selected',b.id==='t-'+k);$('p-'+k).hidden=b.id!=='t-'+k});return}
+ const card=b.closest('.tp[data-ti]');if(!card)return;
+ const t=st.topics[+card.dataset.ti],act=b.dataset.act;
+ if(act==='toggle')t.on=!t.on;
+ else if(act==='util')t.util=+b.dataset.v;
+ else if(act==='delres'){const rr=t.subs[+b.dataset.si].res.splice(+b.dataset.ri,1)[0];if(rr)st.removedRes=(st.removedRes||[]).concat(rr.title)}
+ else if(act==='deltopic'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar';return}const ids=new Set(t.subs.map(s=>s.id));st.links=st.links.filter(l=>!ids.has(l[0])&&!ids.has(l[1]));st.topics.splice(+card.dataset.ti,1);st.removed=(st.removed||[]).concat(t.id);if(st.focus===t.id)st.focus=''}
+ else return;
+ all();
+});
+document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.node[data-sub]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickNode(n.dataset.sub)}});
+$('cadf').addEventListener('change',()=>notesUI());
+$('focus').addEventListener('change',e=>{st.focus=e.target.value;save();legend();map();panel()});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,fd=new FormData(f);
+ if(f.id==='newTopic'){const id='t'+Date.now();st.topics.push({id,name:fd.get('name').trim(),util:+fd.get('util'),on:true,subs:[S('s'+Date.now(),fd.get('sub').trim(),[])]});all();return}
+ if(f.id==='linkForm'){const to=fd.get('to');if(to&&!st.links.some(l=>(l[0]===sel&&l[1]===to)||(l[1]===sel&&l[0]===to))){const xt=fd.get('xt').trim();st.links.push([sel,to,fd.get('q').trim(),xt?{k:fd.get('k'),t:xt,m:+fd.get('m')||30}:null])}all();return}
+ if(f.dataset.act==='addres'){const t=st.topics[+f.closest('.tp').dataset.ti];let s;
+  if(fd.get('si')==='new'){const nm=fd.get('newsub').trim();if(!nm){f.newsub.focus();return}s=S('s'+Date.now(),nm,[]);t.subs.push(s)}else s=t.subs[+fd.get('si')];
+  const title=fd.get('title').trim();if(title)s.res.push(Object.assign(R(title,fd.get('url').trim(),fd.get('type'),+fd.get('min')||15),fd.get('lv')?{lv:fd.get('lv')}:{}));all()}
+});
+$('copy').onclick=async()=>{const txt=JSON.stringify(st);$('io').value=txt;try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copiado.'}catch(e){$('io').select();$('copied').textContent='Selecionado — copie com Ctrl/Cmd+C.'}};
+$('imp').onclick=()=>{try{const d=JSON.parse($('io').value);if(!Array.isArray(d.topics)||!d.topics.every(t=>Array.isArray(t.subs)))throw 0;st=Object.assign({hist:[],time:30,mode:'tema',focus:'',links:[]},d);sel=null;all();$('impmsg').textContent='Importado.'}catch(e){$('impmsg').textContent='Esse código não parece válido.'}};
+$('reset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo: substitui temas e fios (o histórico fica)';return}const d=DEFAULT();st.topics=d.topics;st.links=d.links;st.focus='';sel=null;delete b.dataset.sure;b.textContent='Voltar à teia original';all()};
+all();
+try{if(!localStorage.getItem('roleta.seenHow.'+CODE)){$('how').open=true;localStorage.setItem('roleta.seenHow.'+CODE,'1')}}catch(e){$('how').open=true}
+document.querySelector('.hero h1').textContent=NOME?'Roleta de estudos de '+NOME:'Roleta de estudos';
+document.title=window.tr(document.querySelector('.hero h1').textContent);
+}
+</script>
+<script>
+{
+/* ===== Supabase: chave publishable (pública) do projeto ===== */
+const SUPA_URL='https://zhhlwikgyakdyqnbfjrs.supabase.co';
+const SUPA_KEY='sb_publishable_ZTnw0B_KfVT2fFM7PksWRQ_KwEa3ecU';
+/* ==================================================================================== */
+const rpc=(fn,body)=>fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json',apikey:SUPA_KEY},SUPA_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SUPA_KEY}),body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+window.pushRemote=(code,st)=>{const el=document.getElementById('sync');rpc('save_progresso',{p_codigo:code,p_progresso:st}).then(ok=>{if(el)el.textContent=ok?'Salvo na nuvem':'Não salvou: código não encontrado'}).catch(()=>{if(el)el.textContent='Sem conexão: salvo só neste aparelho por enquanto'})};
+const gate=document.getElementById('gate'),msg=document.getElementById('gmsg'),inp=document.getElementById('gcode');
+function lock(text){document.body.classList.add('locked');msg.textContent=text||'';inp.focus()}
+async function enter(code){
+ code=(code||'').trim();if(!code)return lock('');
+ msg.textContent='Abrindo…';
+ try{
+  const res=await rpc('get_roleta',{p_codigo:code});
+  if(!res||!res.config)return lock('Código não encontrado. Confira e tente de novo.');
+  try{localStorage.setItem('roleta.codigo',code)}catch(e){}
+  document.body.classList.remove('locked');
+  app(res.config,res.progresso,code,res.nome);
+  const u=new URL(location.href);if(u.searchParams.get('c')!==code){u.searchParams.set('c',code);history.replaceState(null,'',u)}
+ }catch(e){lock(SUPA_KEY.startsWith('COLE')?'Falta configurar a chave do Supabase nesta página.':'Não consegui conectar. Verifique a internet e tente de novo.')}
+}
+document.getElementById('gform').addEventListener('submit',e=>{e.preventDefault();enter(inp.value)});
+document.getElementById('logout').addEventListener('click',()=>{try{localStorage.removeItem('roleta.codigo')}catch(e){}const u=new URL(location.href);u.searchParams.delete('c');location.href=u.toString()});
+let c=new URLSearchParams(location.search).get('c');if(!c){try{c=localStorage.getItem('roleta.codigo')}catch(e){}}
+c?enter(c):lock('');
+}
+</script>
+</body>
+</html>
